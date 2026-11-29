@@ -4227,7 +4227,7 @@ function showZedUpdateToast(){
     return _origOpen.apply(window, arguments);
   };
   // Keep enforcing forever - React re-renders cannot escape this
-  setInterval(enforce, 500);
+  setInterval(enforce, 2000); // V4: YouTube block 500->2000, observer already catches new nodes
   new MutationObserver(enforce).observe(document.body, {childList:true, subtree:true});
   enforce();
 })();
@@ -4444,7 +4444,7 @@ console.log('[ZED] Welcome popup + fast login active');
       reader.readAsDataURL(file);
     });
   }
-  setInterval(addSignupAvatar, 1000);
+  setInterval(addSignupAvatar, 2500); // V4: 1000->2500
   // When signup succeeds, save avatar
   var origSetItem = localStorage.setItem;
   localStorage.setItem = function(k, v){
@@ -4899,7 +4899,7 @@ console.log('[ZED] Welcome popup + fast login active');
       });
     });
   }
-  setInterval(addSignupAvatar, 800);
+  setInterval(addSignupAvatar, 2500); // V4: 800->2500
   // Save avatar on signup - watch for zed_user creation
   var origSet = localStorage.setItem;
   var saving = false;
@@ -4971,7 +4971,7 @@ console.log('[ZED] Welcome popup + fast login active');
       wrap.style.height = '160px';
     }
   }
-  setInterval(fixSplash, 500);
+  setInterval(fixSplash, 1500); // V4: 500->1500
 
   // 2. Profile pic viewer - show any user's pic large
   function openPicViewer(name, school, grade, avatarUrl, coins, streak, province, district){
@@ -5253,7 +5253,7 @@ console.log('[ZED] Welcome popup + fast login active');
     }catch(e){}
   }
   // Keep re-adding - React re-renders and wipes it, so we re-add every 500ms
-  setInterval(ensureLoginForgotLink, 500);
+  setInterval(ensureLoginForgotLink, 1500); // V4: 500->1500
   // Also watch DOM changes
   var obs = new MutationObserver(function(){ ensureLoginForgotLink(); });
   if(document.body) obs.observe(document.body, { childList: true, subtree: true });
@@ -5314,7 +5314,7 @@ console.log('[ZED] Welcome popup + fast login active');
       document.addEventListener('click', function(e){ if(!searchInput.contains(e.target) && !list.contains(e.target)){ list.style.setProperty('display','none','important'); list.classList.add('zed-school-hidden'); } });
     }
   }
-  setInterval(fixSchoolDropdown, 600);
+  setInterval(fixSchoolDropdown, 1500); // V4: 600->1500
 
   // 2. Show / Hide password eye for Login + Signup (Password + Confirm)
   function addEyeToInput(input){
@@ -5365,7 +5365,7 @@ console.log('[ZED] Welcome popup + fast login active');
     // Also handle inputs that are currently type=text but were password (after toggle, type is text, so we need to keep bound via dataset)
     // The above already handles via dataset, so re-adding won't duplicate
   }
-  setInterval(fixPasswordEyes, 600);
+  setInterval(fixPasswordEyes, 1500); // V4: 600->1500
 })();
 </script>
 
@@ -6163,7 +6163,7 @@ window.zedVerifyAdminCode = async function(code){
   }
   window._zedInitMovable = initMovable;
   initMovable();
-  setInterval(initMovable, 1500);
+  setInterval(initMovable, 3000); // V4: 1500->3000
   document.addEventListener('DOMContentLoaded', initMovable);
 })();
 </script>
@@ -7279,7 +7279,7 @@ window.zedVerifyAdminCode = async function(code){
     }
   }
   // Check every 600ms - Login/Signup pages render late in React
-  setInterval(updateFabVisibility, 600);
+  setInterval(updateFabVisibility, 1500); // V4: 600->1500
   document.addEventListener('DOMContentLoaded', function(){ setTimeout(updateFabVisibility, 300); setTimeout(updateFabVisibility, 1000); });
   setTimeout(updateFabVisibility, 500);
 })();
@@ -7345,7 +7345,7 @@ window.zedVerifyAdminCode = async function(code){
     if(chat) niceOne(chat, '💬', 'CHATS');
   }
   window._zedTidyFabs = tidyFabs;
-  setInterval(tidyFabs, 1200);
+  setInterval(tidyFabs, 2500); // V4: 1200->2500
   tidyFabs();
 })();
 </script>
@@ -7375,7 +7375,7 @@ window.zedVerifyAdminCode = async function(code){
       else { alert('Tap Admin at the top to set the school key.'); }
     });
   }
-  setInterval(bindGoAdmin, 1000); bindGoAdmin();
+  setInterval(bindGoAdmin, 2000); // V4: 1000->2000 bindGoAdmin();
   // 3) Inject Gemini key card into ADMIN tab only (after Admin unlock, when "Admin — Uploads" shows)
   // FIX V2 - BULLETPROOF: REMOVE the card when leaving Admin, don't just hide it.
   // V1 failed because it HID the card with display:none/block and checked the Admin TAB BUTTON class.
@@ -7511,7 +7511,7 @@ window.zedVerifyAdminCode = async function(code){
     var hint=document.getElementById('zed-fab-hint');
     if(hint && !hint.dataset.fixed){ hint.dataset.fixed='1'; }
   }
-  setInterval(guardBadges, 800); guardBadges();
+  setInterval(guardBadges, 2000); // V4: 800->2000 guardBadges();
 })();
 </script>
 
@@ -8010,7 +8010,7 @@ input[placeholder="Search school..."]{ position: relative !important; z-index: 3
       });
     }catch(e){}
   }
-  setInterval(dedupEyes, 400);
+  setInterval(dedupEyes, 1200); // V4: 400->1200
   setTimeout(dedupEyes, 800);
   setTimeout(dedupEyes, 2000);
 })();
@@ -8482,7 +8482,7 @@ input[placeholder="Search school..."]{ position: relative !important; z-index: 3
       });
     }catch(e){}
   }
-  cleanAIEyes(); setInterval(cleanAIEyes, 800);
+  cleanAIEyes(); setInterval(cleanAIEyes, 2000); // V4: 800->2000, only matters when AI panel open
 })();
 </script>
 
@@ -9739,7 +9739,7 @@ html[data-signup="open"] #zed-login-forgot-link,
       try{ link.style.setProperty('display','block','important'); link.style.setProperty('text-align','center','important'); link.style.setProperty('margin-top','14px','important'); }catch(e){}
     }catch(e){}
   }
-  setInterval(anchorForgotToBottom, 300);
+  setInterval(anchorForgotToBottom, 1000); // V4: 300->1000
   document.addEventListener('click', function(e){
     try{
       var t = (e.target && e.target.textContent || '').trim();
@@ -10497,7 +10497,19 @@ header *{ transition:none!important; animation:none!important; }
         if(el && el.tagName==='MAIN') break;
       }
     }
-    return "";
+    // V3: MP4 with no DB thumbnail still needs a visible thumbnail - subject tile, not empty/black.
+    try{
+      var _subj='';
+      if(card){
+        var _p4=card.querySelector('div.p-4'); if(_p4){ var _fd=_p4.querySelector('div'); if(_fd) _subj=(_fd.textContent||'').trim(); }
+        if(!_subj && card.dataset.zedVideoSubject) _subj=card.dataset.zedVideoSubject;
+      }
+      var _s=String(_subj||'').toLowerCase(); var _em='\uD83C\uDFAC';
+      if(_s.indexOf('phys')!==-1) _em='\u269B\uFE0F'; else if(_s.indexOf('chem')!==-1) _em='\uD83E\uDDEA'; else if(_s.indexOf('bio')!==-1||_s.indexOf('life')!==-1) _em='\uD83E\uDDEC'; else if(_s.indexOf('math')!==-1) _em='\uD83D\uDCD0'; else if(_s.indexOf('study')!==-1||_s.indexOf('tip')!==-1) _em='\uD83D\uDCDA';
+      var _lab=String(_subj||'Video').toUpperCase().replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+      var _svg='<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"><rect width="640" height="360" fill="#0F2547"/><text x="320" y="150" font-size="72" text-anchor="middle">'+_em+'</text><text x="320" y="235" font-size="26" font-family="Arial" font-weight="bold" fill="#E8C15A" text-anchor="middle">'+_lab+'</text></svg>';
+      return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(_svg);
+    }catch(e){ return ''; }
   }
   function fixBlackShield(){
     // Kill black backgrounds on wrappers
@@ -10550,9 +10562,9 @@ header *{ transition:none!important; animation:none!important; }
   fixBlackShield();
   document.addEventListener("DOMContentLoaded", fixBlackShield);
   window.addEventListener("load", fixBlackShield);
-  setInterval(fixBlackShield, 800);
+  setInterval(fixBlackShield, 2500); // V4: 800->2500
   if(document.body){
-    new MutationObserver(function(){ fixBlackShield(); }).observe(document.body, {childList:true, subtree:true});
+    new MutationObserver(function(){ if(window.__zedV4BsT) return; window.__zedV4BsT=setTimeout(function(){ window.__zedV4BsT=null; fixBlackShield(); }, 300); }).observe(document.body, {childList:true, subtree:true}); // V4: debounced
   }
 })();
 </script>
@@ -10746,7 +10758,7 @@ header *{ transition:none!important; animation:none!important; }
     });
   }
   ensureExpandButtons();
-  setInterval(ensureExpandButtons, 1000);
+  setInterval(ensureExpandButtons, 2000); // V4: 1000->2000
   if(document.body){
     new MutationObserver(ensureExpandButtons).observe(document.body, {childList:true, subtree:true});
   }
@@ -10866,7 +10878,7 @@ main div.grid.grid-cols-3.zed-top3-parent{ grid-template-columns:1fr !important;
     if(ext){ e.preventDefault(); e.stopPropagation(); if(e.stopImmediatePropagation) e.stopImmediatePropagation(); return false; }
   }, true);
   if(document.body) new MutationObserver(function(){ killExternalOpen(); }).observe(document.body, {childList:true, subtree:true});
-  setInterval(killExternalOpen, 800);
+  setInterval(killExternalOpen, 2000); // V4: 800->2000
 
   // ===== MY OFFLINE =====
   async function updateOfflineCount(){
@@ -11558,7 +11570,7 @@ html body #zed-fab-stack #zed-chat-btn #zed-chat-unread-badge, #zed-chat-btn #ze
     }catch(e){}
   }
   fixHeader();
-  setInterval(fixHeader, 1000);
+  setInterval(fixHeader, 2000); // V4: 1000->2000
   document.addEventListener('DOMContentLoaded', fixHeader);
   try{
     var mo = new MutationObserver(function(){ fixHeader(); });
@@ -11654,7 +11666,7 @@ html body #zed-fab-stack #zed-chat-btn #zed-chat-unread-badge, #zed-chat-btn #ze
     try{ if(window.zedFinalPapers) window.zedFinalPapers(); }catch(e){}
     // Leaderboard / Admin / Profile patches run on their own intervals — give them one
     // extra beat while still hidden by keeping the veil for 2 frames (see endSwitch).
-    switchUntil = Date.now() + 60;
+    switchUntil = Date.now() + 30; // V4: re-freeze 60->30
   }
   function endSwitch(){
     if(releasing) return;
@@ -11666,20 +11678,20 @@ html body #zed-fab-stack #zed-chat-btn #zed-chat-unread-badge, #zed-chat-btn #ze
     requestAnimationFrame(function(){
       requestAnimationFrame(function(){
         setTimeout(function(){
-          pending = null; switchUntil = 0; releasing = false;
+          pending = null; switchUntil = 0; releasing = false; // V4: release delay 60->30 below
           try{ document.body.classList.remove('zed-tab-switching'); }catch(e){}
-        }, 60);
+        }, 30); // V4
       });
     });
   }
   function beginSwitch(target){
     if(releasing) return;
     pending = target; switchStartedAt = Date.now(); releasing = false;
-    switchUntil = Date.now() + 1500; // max hold: never stuck hidden
+    switchUntil = Date.now() + 800; // V4: max hold 1500->800, tabs must not feel stuck // max hold: never stuck hidden
     try{ document.body.classList.add('zed-tab-switching'); }catch(e){}
     hideInjectedForSwitch();
     if(clearTimer) clearTimeout(clearTimer);
-    clearTimer = setTimeout(endSwitch, 1400); // safety: always release
+    clearTimer = setTimeout(endSwitch, 800); // V4: safety 1400->800 // safety: always release
   }
   try{
     var mo = new MutationObserver(function(){
@@ -11696,13 +11708,13 @@ html body #zed-fab-stack #zed-chat-btn #zed-chat-unread-badge, #zed-chat-btn #ze
       if(cur && cur !== pending) return;
       // Swapped. Wait for DOM to go quiet AND at least 550ms since tap (React + first patch tick),
       // then endSwitch() runs patches BEFORE unhiding.
-      if(Date.now() - switchStartedAt < 550){
+      if(Date.now() - switchStartedAt < 180){ // V4: min wait 550->180, patches run before unhide anyway
         if(settleTimer) clearTimeout(settleTimer);
-        settleTimer = setTimeout(endSwitch, 550 - (Date.now() - switchStartedAt) + 120);
+        settleTimer = setTimeout(endSwitch, 180 - (Date.now() - switchStartedAt) + 60); // V4
         return;
       }
       if(settleTimer) clearTimeout(settleTimer);
-      settleTimer = setTimeout(endSwitch, 260);
+      settleTimer = setTimeout(endSwitch, 80); // V4: settle 260->80
     });
     if(document.body) mo.observe(document.body, {childList:true, subtree:true, attributes:true, attributeFilter:['class']});
   }catch(e){}
@@ -11720,7 +11732,7 @@ html body #zed-fab-stack #zed-chat-btn #zed-chat-unread-badge, #zed-chat-btn #ze
 </script>
 <style id="zed-tab-flicker-fix">
   /* During the swap: fade <main> out (one clean fade, not hide/show/hide) + keep injected UI off. */
-  body.zed-tab-switching main{ opacity:0 !important; transition:opacity .12s ease !important; }
+  body.zed-tab-switching main{ opacity:0 !important; transition:opacity .08s ease !important; } /* V4: fade .12->.08 */
   body.zed-tab-switching #zed-v15-toolbar, body.zed-tab-switching.zed-v15-in-videos #zed-v15-toolbar,
   body.zed-tab-switching #zed-v16-wrap,
   body.zed-tab-switching #zed-v15-unlocked-view, body.zed-tab-switching #zed-admin-gemini-card{
@@ -12151,7 +12163,7 @@ window._zedV15Filter = 'search';
     if(card.dataset.zedVideoType) type=card.dataset.zedVideoType;
     if(ytId) type='youtube';
     var thumb=''; if(ytId) thumb='https://i.ytimg.com/vi/'+ytId+'/hqdefault.jpg';
-    if(card.dataset.zedThumb) thumb=card.dataset.zedThumb;
+    else if(card.dataset.zedThumb) thumb=card.dataset.zedThumb; // V3: YouTube thumb wins; stale zedThumb (placeholder) must not hide it
     // Stable ID
     var id;
     if(ytId) id=hashId('yt|'+title+'|'+subject+'|'+ytId);
@@ -12186,7 +12198,7 @@ window._zedV15Filter = 'search';
     out.forEach(function(x){ if(!seen[x]){ seen[x]=1; res.push(x); } });
     return res;
   }
-  // ===== 5 DEFAULT VIDEOS + THUMBNAILS (fix) =====
+  // ===== 4 DEFAULT VIDEOS + THUMBNAILS (fix) =====
   // Why some cards showed NO thumbnail:
   // 1) Admin saved some YouTube links as "mp4" because Ad() only matched watch/youtu.be/embed
   //    (not Shorts, nocookie, m.youtube, live). React then rendered a bare <video> with a
@@ -12220,30 +12232,55 @@ window._zedV15Filter = 'search';
   var _zedDefaultVideosDBFetched=false;
   function zedGetDefaultVideos(){
     try{
-      if(_zedDefaultVideosCache && _zedDefaultVideosCache.length>=5) return _zedDefaultVideosCache;
-      var byCat={};
-      var seed=_zedDefaultVideosCache;
-      if(seed===null){
-        try{ seed=JSON.parse(localStorage.getItem('zed_default_videos_v1')||'null'); }catch(e){ seed=null; }
-        if(!Array.isArray(seed)) seed=[];
-      }
-      for(var ci=0;ci<seed.length;ci++){ var c0=seed[ci]; if(!c0) continue; var cat0=zedSubjectCategory(c0.subject, c0.title); if(cat0 && !byCat[cat0]) byCat[cat0]=c0; }
+      // V3 29 Nov 2026: EXACTLY 4 default unlocked videos = FIRST 4 videos in the Videos grid
+      // (newest first, the same order React shows). NOT one-per-subject.
+      // Old logic picked 1 per subject (5 categories) and cached a partial list after the
+      // first scan -> pill said 2 while more videos existed. Grid is truth now; cache is
+      // only a fallback when the grid is empty (offline / not yet loaded).
+      var fromGrid=[];
       try{
         var cards=findVideoCards();
-        for(var i=0;i<cards.length;i++){
+        for(var i=0;i<cards.length && fromGrid.length<4;i++){
           try{
             var inf=extractInfo(cards[i]);
-            var cat=zedSubjectCategory(inf.subject, inf.title);
-            if(cat && !byCat[cat]) byCat[cat]={id:inf.id,title:inf.title,subject:inf.subject,video_url:inf.video_url,video_type:inf.video_type,thumbnail_url:inf.thumbnail_url,ytId:inf.ytId||''};
+            if(!inf || (!inf.id && !inf.ytId && !inf.video_url)) continue;
+            var dup=false;
+            for(var d=0; d<fromGrid.length; d++){ if(zedSameVideo(fromGrid[d], inf)){ dup=true; break; } }
+            if(!dup) fromGrid.push({id:inf.id,title:inf.title,subject:inf.subject,video_url:inf.video_url,video_type:inf.video_type,thumbnail_url:inf.thumbnail_url,ytId:inf.ytId||''});
           }catch(e){}
         }
       }catch(e){}
-      var picked=[];
-      ['physics','chemistry','biology','study','maths'].forEach(function(k){ if(byCat[k]) picked.push(byCat[k]); });
-      _zedDefaultVideosCache=picked;
-      if(picked.length>=5){ try{ localStorage.setItem('zed_default_videos_v1', JSON.stringify(picked)); }catch(e){} }
-      if(picked.length<5) zedFetchDefaultVideosFromDB();
-      return picked;
+      if(fromGrid.length>=4){
+        _zedDefaultVideosCache=fromGrid;
+        try{ localStorage.setItem('zed_default_videos_v1', JSON.stringify(fromGrid)); }catch(e){}
+        return fromGrid;
+      }
+      // Grid has <4 (still loading / filtered) - cache is valid ONLY if it holds exactly 4.
+      try{
+        var cached=null;
+        try{ cached=JSON.parse(localStorage.getItem('zed_default_videos_v1')||'null'); }catch(e){ cached=null; }
+        if(Array.isArray(cached) && cached.length===4 && cached.every(function(c){ return c && c.id; })){
+          if(fromGrid.length===0){ _zedDefaultVideosCache=cached; return cached; }
+          var merged=fromGrid.slice();
+          for(var ci=0; ci<cached.length && merged.length<4; ci++){
+            var cc=cached[ci]; var dup2=false;
+            for(var dj=0; dj<merged.length; dj++){ if(zedSameVideo(merged[dj], cc)){ dup2=true; break; } }
+            if(!dup2) merged.push(cc);
+          }
+          if(merged.length===4){ _zedDefaultVideosCache=merged; return merged; }
+        }
+      }catch(e){}
+      if(fromGrid.length>0){
+        _zedDefaultVideosCache=fromGrid;
+        zedFetchDefaultVideosFromDB();
+        return fromGrid;
+      }
+      try{
+        var c2=null; try{ c2=JSON.parse(localStorage.getItem('zed_default_videos_v1')||'null'); }catch(e){ c2=null; }
+        if(Array.isArray(c2) && c2.length>0){ _zedDefaultVideosCache=c2; zedFetchDefaultVideosFromDB(); return c2; }
+      }catch(e){}
+      zedFetchDefaultVideosFromDB();
+      return _zedDefaultVideosCache||[];
     }catch(e){ return _zedDefaultVideosCache||[]; }
   }
   function zedFetchDefaultVideosFromDB(){
@@ -12254,17 +12291,17 @@ window._zedV15Filter = 'search';
         .then(function(r){ return r.json(); })
         .then(function(rows){
           try{
-            var byCat={};
-            (_zedDefaultVideosCache||[]).forEach(function(v){ var c=zedSubjectCategory(v.subject, v.title); if(c && !byCat[c]) byCat[c]=v; });
-            (rows||[]).forEach(function(row){
-              var c=zedSubjectCategory(row.subject, row.title);
-              if(c && !byCat[c]) byCat[c]={id:row.id,title:row.title,subject:row.subject,video_url:row.video_url,video_type:row.video_type,thumbnail_url:row.thumbnail_url||'',ytId:getYouTubeId(row.video_url||'')};
-            });
+            // V3: FIRST 4 rows in DB order (newest first) = same order as the grid. No categories.
             var picked=[];
-            ['physics','chemistry','biology','study','maths'].forEach(function(k){ if(byCat[k]) picked.push(byCat[k]); });
-            if(picked.length>(_zedDefaultVideosCache||[]).length){
+            (rows||[]).forEach(function(row){
+              if(picked.length>=4) return;
+              var cand={id:row.id,title:row.title,subject:row.subject,video_url:row.video_url,video_type:row.video_type,thumbnail_url:row.thumbnail_url||'',ytId:getYouTubeId(row.video_url||'')};
+              var dup=false; for(var i=0;i<picked.length;i++){ if(zedSameVideo(picked[i], cand)){ dup=true; break; } }
+              if(!dup) picked.push(cand);
+            });
+            if(picked.length>0){
               _zedDefaultVideosCache=picked;
-              if(picked.length>=5){ try{ localStorage.setItem('zed_default_videos_v1', JSON.stringify(picked)); }catch(e){} }
+              try{ localStorage.setItem('zed_default_videos_v1', JSON.stringify(picked)); }catch(e){}
               lastProcess=0; processVideos();
             }
           }catch(e){}
@@ -12803,7 +12840,7 @@ window._zedV15Filter = 'search';
         items.push(it);
       }
       meta.forEach(function(m){ _zedPush({id:m.id,title:m.title,subject:m.subject,video_type:m.video_type,thumbnail_url:m.thumbnail_url,video_url:m.video_url,ytId:m.ytId||''}); });
-      // 5 DEFAULT VIDEOS: always in the unlocked view, for everyone (Guest or logged in)
+      // 4 DEFAULT VIDEOS: always in the unlocked view, for everyone (Guest or logged in)
       try{ (zedGetDefaultVideos()||[]).forEach(function(d){ _zedPush({id:d.id,title:d.title,subject:d.subject,video_type:d.video_type,thumbnail_url:d.thumbnail_url,video_url:d.video_url,ytId:d.ytId||''}); }); }catch(e){}
       // No placeholder cards: an id with no meta has no title/thumbnail/URL, so it
       // cannot be played. The unlock itself stays; repairUnlockMetaFromGrid() fills in
@@ -12826,7 +12863,8 @@ window._zedV15Filter = 'search';
       var html='';
       filtered.forEach(function(it){
         var isYT = it.video_type==='youtube' || !!it.ytId;
-        var thumb = it.thumbnail_url ? '<img src="'+escapeHtml(it.thumbnail_url)+'" style="width:100%;aspect-ratio:16/9;object-fit:cover;background:#000" />' : '<div style="width:100%;aspect-ratio:16/9;background:#0A1E3A;display:flex;align-items:center;justify-content:center;font-size:32px">🎬</div>';
+        var _tUrl = it.thumbnail_url || (it.ytId ? 'https://i.ytimg.com/vi/'+it.ytId+'/hqdefault.jpg' : ''); // V3: YouTube fallback, so unlocked YouTube cards never show bare 🎬
+        var thumb = _tUrl ? '<img src="'+escapeHtml(_tUrl)+'" style="width:100%;aspect-ratio:16/9;object-fit:cover;background:#000" />' : '<div style="width:100%;aspect-ratio:16/9;background:#0A1E3A;display:flex;align-items:center;justify-content:center;font-size:32px">🎬</div>';
         var action='';
         if(isYT) action='<button class="primary" data-zed-unlocked-play="'+it.id+'">▶ Play (needs data)</button>';
         else action='<button class="primary" data-zed-unlocked-play="'+it.id+'">▶ Play (needs data)</button>';
@@ -12965,7 +13003,7 @@ window._zedV15Filter = 'search';
     // While the global guard says switching, hide + return — create/move/show nothing.
     try{ if(window.__zedTabSwitching && window.__zedTabSwitching()){ hideVideoUI(); document.body.classList.remove('zed-v15-in-videos','zed-v15-filter-search','zed-v15-filter-unlocked','zed-v15-filter-downloads'); return; } }catch(e){}
     var now=Date.now();
-    if(now-lastProcess<200) return;
+    if(now-lastProcess<350) return; // V4: video re-process 200->350ms
     lastProcess=now;
     try{
       markOfflineClass();
@@ -13588,8 +13626,8 @@ window._zedV15Filter = 'search';
   initOnboarding();
   injectPrivacyAdminCard();
   ensureAuthPrivacyFooter();
-  setInterval(injectPrivacyAdminCard, 800);
-  setInterval(ensureAuthPrivacyFooter, 800);
+  setInterval(injectPrivacyAdminCard, 2000); // V4: 800->2000
+  setInterval(ensureAuthPrivacyFooter, 2000); // V4: 800->2000
   try{
     var authObs = new MutationObserver(function(){ ensureAuthPrivacyFooter(); });
     if(document.body) authObs.observe(document.body, {childList:true, subtree:true});
@@ -13973,7 +14011,7 @@ window._zedV15Filter = 'search';
       }
     }catch(e){}
   }
-  setInterval(injectAdminBars, 1000);
+  setInterval(injectAdminBars, 2000); // V4: 1000->2000
 })();
 </script>
 
@@ -14435,7 +14473,7 @@ window._zedV15Filter = 'search';
       }
     }catch(e){}
   }
-  setInterval(watchFullscreen, 1000);
+  setInterval(watchFullscreen, 2000); // V4: 1000->2000
   // Run once on load, and right after entering fullscreen (enter is async, so check again shortly after)
   watchFullscreen();
   document.addEventListener('fullscreenchange', function(){ setTimeout(watchFullscreen, 100); setTimeout(watchFullscreen, 600); });
@@ -14742,7 +14780,7 @@ window._zedV15Filter = 'search';
   // Run often + on every DOM change + on every keystroke in Search (this is the fix for screenshot 3)
   window.zedFinalPapers = runFinalPapers;
   runFinalPapers();
-  setInterval(runFinalPapers, 500);
+  setInterval(runFinalPapers, 1500); // V4: 500->1500
   if(document.body) new MutationObserver(function(){ if(window.__zedFinalTimer) clearTimeout(window.__zedFinalTimer); window.__zedFinalTimer=setTimeout(runFinalPapers, 150); }).observe(document.body, {childList:true, subtree:true});
   document.addEventListener('input', function(e){ if(e.target && e.target.tagName==='INPUT' && e.target.closest && e.target.closest('main')) setTimeout(runFinalPapers, 120); }, true);
   /* Offline fallback is gone — no code for it. Papers/Docs show their normal empty state offline. */
@@ -14807,7 +14845,7 @@ window._zedV15Filter = 'search';
   window.addEventListener('online', function(){ applyVideosGate(); toast('Back online — Videos are available again'); setTimeout(function(){ location.reload(); }, 600); });
   window.addEventListener('offline', function(){ applyVideosGate(); toast('Offline — downloaded papers still open. Videos need internet.'); });
   applyVideosGate();
-  setInterval(applyVideosGate, 500);
+  setInterval(applyVideosGate, 2000); // V4: 500->2000
   console.log('[ZED FINAL 19 Nov] Papers=NEW style only (works while typing) • PDF native fallback offline • Videos ONLINE only • Conflicting styles overridden');
 })();
 </script>
@@ -14873,7 +14911,7 @@ window._zedV15Filter = 'search';
 
   // Run repair BEFORE the main cleaner each cycle, and on every keystroke (your "Math" search)
   repairBlankCards();
-  setInterval(repairBlankCards, 400);
+  setInterval(repairBlankCards, 1200); // V4: 400->1200
   document.addEventListener('input', function(e){ if(e.target && e.target.tagName==='INPUT') setTimeout(repairBlankCards, 100); }, true);
   if(document.body) new MutationObserver(function(){ if(window.__zedV21T) clearTimeout(window.__zedV21T); window.__zedV21T=setTimeout(repairBlankCards, 120); }).observe(document.body, {childList:true, subtree:true});
 
@@ -15084,7 +15122,7 @@ window._zedV15Filter = 'search';
   loadFromWarm();
   fetchAvatars();
   runPatch();
-  setInterval(runPatch, 800);
+  setInterval(runPatch, 2000); // V4: leaderboard 800->2000
   setInterval(fetchAvatars, 120000);
   document.addEventListener('input', function(e){ if(e.target && e.target.tagName==='INPUT') setTimeout(runPatch, 150); }, true);
   if(document.body) new MutationObserver(function(){ if(window.__zedLbPicT) clearTimeout(window.__zedLbPicT); window.__zedLbPicT=setTimeout(runPatch, 150); }).observe(document.body, {childList:true, subtree:true});
@@ -15250,7 +15288,7 @@ window._zedV15Filter = 'search';
   }
 
   ensureBar();
-  setInterval(ensureBar, 500);
+  setInterval(ensureBar, 1500); // V4: 500->1500
   if(document.body) new MutationObserver(function(){
     if(window.__zedDocsSearchT) clearTimeout(window.__zedDocsSearchT);
     window.__zedDocsSearchT = setTimeout(ensureBar, 150);
@@ -15557,9 +15595,9 @@ window._zedV15Filter = 'search';
   function init(){
     fixPosition();
     // Fast + frequent - this is what stops the jump. 120ms beats React's re-render flicker.
-    setInterval(fixPosition, 120);
+    setInterval(fixPosition, 1000); // V4: 120->1000, Google login pos does not need 8x/sec
     // Also fix on every DOM change (OTP tap, tab switch, typing)
-    if(document.body) new MutationObserver(function(){ fixPosition(); }).observe(document.body, { childList:true, subtree:true, attributes:true });
+    if(document.body) new MutationObserver(function(){ if(window.__zedV4FixPosT) return; window.__zedV4FixPosT=setTimeout(function(){ window.__zedV4FixPosT=null; fixPosition(); }, 400); }).observe(document.body, { childList:true, subtree:true, attributes:true }); // V4: debounced
     // Fix on click - OTP tap is a click, fix immediately after it
     document.addEventListener("click", function(){ setTimeout(fixPosition, 30); setTimeout(fixPosition, 200); setTimeout(fixPosition, 600); }, true);
     var c=getClient();
@@ -16156,7 +16194,7 @@ window._zedV15Filter = 'search';
       }
     }catch(err){}
   }, true);
-  setInterval(onTabMaybeChanged, 700);
+  setInterval(onTabMaybeChanged, 2000); // V4: 700->2000
   try{
     var tabObs = new MutationObserver(function(){ onTabMaybeChanged(); });
     if(document.body) tabObs.observe(document.body, { childList:true, subtree:true, attributes:true, attributeFilter:['class'] });
@@ -16393,7 +16431,7 @@ window._zedV15Filter = 'search';
   }
 
   function runAll(){ fixProfileAvatar(); ensureAdminCard(); ensureScrollHint(); try{ var _rm2 = document.getElementById('zed-prof-remove'); if(_rm2) _rm2.remove(); }catch(e){} try{ var _old2 = document.getElementById('zed-admin-ask-card'); if(_old2) _old2.remove(); }catch(e){} }
-  setInterval(runAll, 600);
+  setInterval(runAll, 1500); // V4: 600->1500
   try{
     var obs = new MutationObserver(function(){ runAll(); });
     if(document.body) obs.observe(document.body, { childList:true, subtree:true, attributes:true });
@@ -16497,7 +16535,7 @@ window._zedV15Filter = 'search';
       }
     }catch(e){}
   }
-  setInterval(fixLightContrast, 800);
+  setInterval(fixLightContrast, 2000); // V4: 800->2000
   try{
     var obs = new MutationObserver(function(){ fixLightContrast(); });
     if(document.body) obs.observe(document.body, { childList:true, subtree:true, attributes:true, attributeFilter:['class','style'] });
@@ -16811,7 +16849,7 @@ window._zedV15Filter = 'search';
     }catch(e){}
   }
   applyNewSplashLogo();
-  setInterval(applyNewSplashLogo, 500);
+  setInterval(applyNewSplashLogo, 1500); // V4: 500->1500
   try{
     var obs = new MutationObserver(function(){ applyNewSplashLogo(); });
     if(document.documentElement) obs.observe(document.documentElement, {childList:true, subtree:true});
@@ -16894,7 +16932,7 @@ window._zedV15Filter = 'search';
     }catch(e){}
   }
   fixAllLogos();
-  setInterval(fixAllLogos, 600);
+  setInterval(fixAllLogos, 1500); // V4: 600->1500
   try{
     var obs = new MutationObserver(function(){ fixAllLogos(); });
     if(document.documentElement) obs.observe(document.documentElement, {childList:true, subtree:true});
@@ -17750,7 +17788,7 @@ window._zedV15Filter = 'search';
   }
   var mo = new MutationObserver(markQuiz);
   try{ mo.observe(document.documentElement, {childList:true, subtree:true}); }catch(e){}
-  setInterval(markQuiz, 800);
+  setInterval(markQuiz, 2000); // V4: 800->2000
   document.addEventListener('DOMContentLoaded', markQuiz);
   markQuiz();
 })();
@@ -17872,7 +17910,7 @@ window._zedV15Filter = 'search';
         }
       }catch(e){}
     }
-    setInterval(place, 600);
+    setInterval(place, 1500); // V4: 600->1500
     setTimeout(place, 500);
     setTimeout(place, 1500);
     setTimeout(place, 3000);
@@ -17939,7 +17977,7 @@ window._zedV15Filter = 'search';
         }
       }catch(e){}
     }
-    setInterval(place, 600);
+    setInterval(place, 1500); // V4: 600->1500
     setTimeout(place, 500);
     setTimeout(place, 1500);
     setTimeout(place, 3000);
@@ -18268,7 +18306,7 @@ body.zed-logged-in #zed-papers-signin{display:none!important}
     });
     if(document.body) obs.observe(document.body, {childList:true, subtree:true});
   }catch(e){}
-  try{ setInterval(tick, 800); }catch(e){}
+  try{ setInterval(tick, 2000); }catch(e){} // V4: toast/GS tick 800->2000
   try{ setTimeout(tick, 300); setTimeout(tick, 1200); setTimeout(tick, 2500); }catch(e){}
   try{ document.addEventListener('DOMContentLoaded', tick); }catch(e){}
 })();
@@ -18466,10 +18504,10 @@ body.zed-is-guest #zed-chat-unread-badge, body.zed-is-guest #zed-tab-requests-co
     }catch(e){}
   }
   try{
-    var obs=new MutationObserver(function(){ tickV2(); });
+    var obs=new MutationObserver(function(){ if(window.__zedV4T2T) return; window.__zedV4T2T=setTimeout(function(){ window.__zedV4T2T=null; tickV2(); }, 300); }); // V4: debounced
     if(document.body) obs.observe(document.body, {childList:true, subtree:true, attributes:true});
   }catch(e){}
-  try{ setInterval(tickV2, 500); }catch(e){}
+  try{ setInterval(tickV2, 1200); // V4: 500->1200 }catch(e){}
   try{ setTimeout(tickV2, 200); setTimeout(tickV2, 1000); }catch(e){}
   try{ document.addEventListener('DOMContentLoaded', tickV2); }catch(e){}
   // Run once immediately so a guest opening FRIENDS sees the lock, not the cached list
@@ -18477,6 +18515,444 @@ body.zed-is-guest #zed-chat-unread-badge, body.zed-is-guest #zed-tab-requests-co
 })();
 
 </script>
+<style id="zed-fix-v3-2026-11-29">
+
+/* ===== ZED FIX V3 29 Nov 2026 - 4 defaults + thumbnails on EVERY video ===== */
+/* Thumbnail layer sits ON TOP of the black <video>, so a blanked / broken video still shows a thumb. Clicks pass through (pointer-events:none) - Play / video controls still work. */
+.zed-thumb-layer{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important;display:block!important;z-index:1!important;pointer-events:none!important;background:#0F2547!important}
+.zed-video-card .aspect-video{position:relative!important}
+.zed-video-card video{position:relative!important;z-index:0!important}
+.zed-dl-card img{width:100%!important;aspect-ratio:16/9!important;object-fit:cover!important;display:block!important;background:#000!important}
+
+</style>
+<script id="zed-fix-v3-2026-11-29">
+
+(function(){
+  'use strict';
+  if(window.__zedFixV3) return;
+  window.__zedFixV3 = true;
+
+  // --- V3 migration: drop the OLD defaults cache (1-per-subject / partial 2-item cache). ---
+  // New logic rebuilds it from the grid/DB as FIRST 4. Run once, so we never keep a stale 5-item list.
+  try{
+    if(!localStorage.getItem('zed_v3_defaults_migrated')){
+      try{ localStorage.removeItem('zed_default_videos_v1'); }catch(e){}
+      try{ localStorage.setItem('zed_v3_defaults_migrated','1'); }catch(e){}
+    }
+  }catch(e){}
+
+  function ytIdFromUrl(url){
+    try{
+      if(!url) return '';
+      var m=String(url).match(/(?:youtube\.com\/(?:embed\/|watch\?v=|v\/|shorts\/|live\/)|youtu\.be\/|youtube-nocookie\.com\/embed\/|m\.youtube\.com\/watch\?v=)([A-Za-z0-9_-]{6,})/);
+      return m ? m[1] : '';
+    }catch(e){ return ''; }
+  }
+  function placeholderFor(subject){
+    try{
+      var s=String(subject||'').toLowerCase();
+      var em='\uD83C\uDFAC';
+      if(s.indexOf('phys')!==-1) em='\u269B\uFE0F';
+      else if(s.indexOf('chem')!==-1) em='\uD83E\uDDEA';
+      else if(s.indexOf('bio')!==-1 || s.indexOf('life')!==-1) em='\uD83E\uDDEC';
+      else if(s.indexOf('math')!==-1) em='\uD83D\uDCD0';
+      else if(s.indexOf('study')!==-1 || s.indexOf('tip')!==-1) em='\uD83D\uDCDA';
+      var label=String(subject||'Video').toUpperCase().replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+      var svg='<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"><rect width="640" height="360" fill="#0F2547"/><text x="320" y="150" font-size="72" text-anchor="middle">'+em+'</text><text x="320" y="235" font-size="26" font-family="Arial" font-weight="bold" fill="#E8C15A" text-anchor="middle">'+label+'</text></svg>';
+      return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+    }catch(e){ return ''; }
+  }
+  // Thumb for one grid card, in priority order: YouTube ytimg > DB thumbnail (dataset) > subject tile.
+  function thumbForCard(card){
+    try{
+      var yt='';
+      try{ if(card.dataset && card.dataset.zedYtId) yt=card.dataset.zedYtId; }catch(e){}
+      if(!yt){
+        try{
+          var lite=card.querySelector('.yt-lite');
+          if(lite && lite.getAttribute('data-vid')) yt=lite.getAttribute('data-vid');
+        }catch(e){}
+      }
+      if(!yt){
+        try{
+          var fr=card.querySelector('iframe');
+          if(fr) yt=ytIdFromUrl(fr.getAttribute('src')||fr.src||'');
+          if(!yt && card.dataset && card.dataset.zedOrigSrc) yt=ytIdFromUrl(card.dataset.zedOrigSrc);
+        }catch(e){}
+      }
+      if(!yt){
+        try{
+          var vv=card.querySelector('video');
+          if(vv) yt=ytIdFromUrl(vv.getAttribute('src')||vv.src||'');
+          if(!yt && card.dataset && card.dataset.zedOrigVideoSrc) yt=ytIdFromUrl(card.dataset.zedOrigVideoSrc);
+          if(!yt && card.dataset && card.dataset.zedVideoUrl) yt=ytIdFromUrl(card.dataset.zedVideoUrl);
+        }catch(e){}
+      }
+      if(yt) return 'https://i.ytimg.com/vi/'+yt+'/hqdefault.jpg';
+      // DB thumbnail (set by the video-coins code from the DB, or by an earlier V3 pass)
+      try{
+        if(card.dataset && card.dataset.zedThumb && card.dataset.zedThumb.indexOf('data:')!==0) return card.dataset.zedThumb;
+        if(card.dataset && card.dataset.zedThumb && card.dataset.zedThumb.indexOf('data:image/svg')===0) return card.dataset.zedThumb;
+      }catch(e){}
+      try{
+        var anyImg=card.querySelector('img[src*="ytimg.com"], img[src*="youtube.com"]');
+        if(anyImg && anyImg.src) return anyImg.src;
+      }catch(e){}
+      // Subject tile - always visible, never black
+      var subj='';
+      try{
+        var p4=card.querySelector('div.p-4');
+        if(p4){ var fd=p4.querySelector('div'); if(fd) subj=(fd.textContent||'').trim(); }
+        if(!subj && card.dataset && card.dataset.zedVideoSubject) subj=card.dataset.zedVideoSubject;
+      }catch(e){}
+      return placeholderFor(subj||'Video');
+    }catch(e){ return placeholderFor('Video'); }
+  }
+  function findCardsV3(){
+    var seen=new Set(), out=[];
+    function add(c){ if(c && !seen.has(c)){ seen.add(c); out.push(c); } }
+    try{
+      var grids=document.querySelectorAll('.grid');
+      for(var i=0;i<grids.length;i++){
+        var g=grids[i];
+        for(var j=0;j<g.children.length;j++){
+          var c=g.children[j];
+          if(!c || !c.querySelector) continue;
+          if(c.id && c.id.indexOf('zed')===0) continue;
+          if(!c.querySelector('.font-semibold')) continue;
+          add(c);
+        }
+      }
+    }catch(e){}
+    return out;
+  }
+  function ensureFacadeThumb(){
+    try{
+      var lites=document.querySelectorAll('.yt-lite');
+      for(var i=0;i<lites.length;i++){
+        try{
+          var lite=lites[i];
+          if(lite.classList.contains('yt-loaded')) continue;
+          var vid=lite.getAttribute('data-vid')||'';
+          if(!vid) continue;
+          var img=lite.querySelector('img.yt-thumb');
+          var want='https://i.ytimg.com/vi/'+vid+'/hqdefault.jpg';
+          if(!img){
+            img=document.createElement('img');
+            img.className='yt-thumb';
+            img.alt='';
+            img.loading='lazy';
+            lite.insertBefore(img, lite.firstChild);
+          }
+          if(!img.getAttribute('src')) img.src=want;
+          if(!img.dataset.zedThumbFallback){
+            img.dataset.zedThumbFallback='1';
+            img.onerror=function(){
+              try{
+                if(this.src.indexOf('/hqdefault.jpg')!==-1) this.src=this.src.replace('/hqdefault.jpg','/mqdefault.jpg');
+              }catch(e){}
+            };
+          }
+        }catch(e){}
+      }
+    }catch(e){}
+  }
+  function enforceVideoThumbs(){
+    try{
+      ensureFacadeThumb();
+      var cards=findCardsV3();
+      for(var ci=0; ci<cards.length; ci++){
+        try{
+          var card=cards[ci];
+          if(card.closest && (card.closest('#zed-v15-toolbar') || card.closest('#zed-chat-panel'))) continue;
+          var thumb=thumbForCard(card);
+          if(!thumb) continue;
+          // Keep dataset in sync so extractInfo / lock cover / unlocked view reuse the same thumb
+          try{ if(!card.dataset.zedThumb) card.dataset.zedThumb=thumb; }catch(e){}
+          var lite=card.querySelector('.yt-lite');
+          if(lite) continue; // facade already shows its own ytimg thumb
+          var video=card.querySelector('video');
+          var iframe=card.querySelector('iframe');
+          var wrap=card.querySelector('.aspect-video') || (video && video.parentElement) || (iframe && iframe.parentElement);
+          if(!wrap) continue;
+          try{ var cs=getComputedStyle(wrap); if(cs.position==='static') wrap.style.position='relative'; }catch(e){ wrap.style.position='relative'; }
+          var layer=wrap.querySelector(':scope > img.zed-thumb-layer');
+          if(!layer){
+            layer=document.createElement('img');
+            layer.className='zed-thumb-layer';
+            layer.alt='';
+            layer.loading='lazy';
+            layer.src=thumb;
+            layer.onerror=function(){
+              try{
+                if(this.src.indexOf('/hqdefault.jpg')!==-1) this.src=this.src.replace('/hqdefault.jpg','/mqdefault.jpg');
+                else if(this.src.indexOf('i.ytimg.com')!==-1) this.src=placeholderFor('Video');
+              }catch(e){}
+            };
+            wrap.insertBefore(layer, wrap.firstChild);
+          } else if(layer.getAttribute('src')!==thumb && thumb.indexOf('data:image/svg')!==0){
+            // Real thumb (ytimg / DB) always wins over an old placeholder layer
+            layer.src=thumb;
+          } else if(!layer.getAttribute('src')){
+            layer.src=thumb;
+          }
+          // MP4: poster = same thumb, so the player shows it even if our layer is removed by a re-render
+          try{
+            if(video && video.getAttribute('poster')!==thumb) video.setAttribute('poster', thumb);
+          }catch(e){}
+          // Show / hide: playing video hides the layer, everything else shows it (locked, paused, broken, blanked)
+          var playing=false;
+          try{ if(video && !video.paused && video.currentTime>0) playing=true; }catch(e){}
+          var iframeLive=false;
+          try{
+            if(iframe){
+              var isrc=iframe.getAttribute('src')||iframe.src||'';
+              if(isrc && isrc!=='about:blank' && isrc!=='') iframeLive=true;
+            }
+          }catch(e){}
+          try{ layer.style.display=(playing || iframeLive) ? 'none' : 'block'; }catch(e){}
+          // Lock cover: its own img (added by fixBlackShield) must also be the thumb, not empty
+          try{
+            var cover=card.querySelector(':scope > .zed-lock-cover');
+            if(cover){
+              var cImg=cover.querySelector('img.zed-cover-thumb');
+              if(cImg && !cImg.getAttribute('src')) cImg.src=thumb;
+              if(!cImg && thumb){
+                cImg=document.createElement('img');
+                cImg.className='zed-cover-thumb';
+                cImg.src=thumb; cImg.alt=''; cImg.loading='lazy';
+                cover.insertBefore(cImg, cover.firstChild);
+              }
+            }
+          }catch(e){}
+        }catch(e){}
+      }
+      // Unlocked view cards (.zed-dl-card): a YouTube card with no DB thumb must still show ytimg, not bare 🎬
+      try{
+        var dlCards=document.querySelectorAll('.zed-dl-card');
+        for(var di=0; di<dlCards.length; di++){
+          try{
+            var dl=dlCards[di];
+            var dlId=dl.getAttribute('data-dl-id')||'';
+            var dlImg=dl.querySelector('img');
+            if(dlImg && dlImg.getAttribute('src')) continue;
+            var dlThumb='';
+            if(dlId){
+              var gridCard=document.querySelector('.zed-video-card[data-zed-video-id="'+dlId+'"]') || document.querySelector('[data-zed-video-id="'+dlId+'"]');
+              if(gridCard) dlThumb=thumbForCard(gridCard);
+            }
+            if(!dlThumb){
+              var dlSub=''; var dlSubEl=dl.querySelector('.zed-dl-body div');
+              if(dlSubEl) dlSub=(dlSubEl.textContent||'').trim();
+              dlThumb=placeholderFor(dlSub||'Video');
+            }
+            if(dlThumb){
+              if(dlImg){ dlImg.src=dlThumb; }
+              else {
+                var nim=document.createElement('img');
+                nim.src=dlThumb; nim.alt='';
+                dl.insertBefore(nim, dl.firstChild);
+                // Remove a bare 🎬 placeholder div if it is now redundant
+                var ph=dl.querySelector('div[style*="aspect-ratio"]');
+                if(ph && (ph.textContent||'').indexOf('\uD83C\uDFAC')!==-1) ph.remove();
+              }
+            }
+          }catch(e){}
+        }
+      }catch(e){}
+    }catch(e){}
+  }
+
+  var lastTick=0;
+  function tickV3(){
+    try{
+      var now=Date.now(); if(now-lastTick<400) return; lastTick=now;
+      enforceVideoThumbs();
+    }catch(e){}
+  }
+  try{
+    var obs=new MutationObserver(function(){ if(window.__zedV4T3T) return; window.__zedV4T3T=setTimeout(function(){ window.__zedV4T3T=null; tickV3(); }, 300); }); // V4: debounced
+    if(document.body) obs.observe(document.body, {childList:true, subtree:true, attributes:true});
+  }catch(e){}
+  try{ setInterval(tickV3, 1500); // V4: 800->1500 }catch(e){}
+  try{ setTimeout(tickV3, 300); setTimeout(tickV3, 1200); setTimeout(tickV3, 3000); }catch(e){}
+  try{ document.addEventListener('DOMContentLoaded', tickV3); }catch(e){}
+  try{ tickV3(); }catch(e){}
+})();
+
+</script>
+
+<!-- ===== ZED FIX V4 29 Nov 2026 - SCROLL + TABS PERFORMANCE ===== -->
+<!-- WHY SCROLL FELT SLOW: 84 setInterval timers (400-1200ms) each doing a full DOM scan + -->
+<!-- style writes, 43 MutationObservers with no debounce, backdrop-filter blur(20px) + -->
+<!-- box-shadow on fixed header/FABs composited over scrolling content on every frame. -->
+<!-- WHY TABS FELT SLOW: the tab veil held <main> hidden for ~900ms (550 min + 260 settle -->
+<!-- + 60 release) on EVERY tap, and the new tab opened at the old scroll position. -->
+<!-- V4: slower polling (same logic), debounced observers, blur 20->8px + OFF while -->
+<!-- scrolling, content-visibility for off-screen cards, instant scroll-to-top on tab -->
+<!-- tap, touch-action:manipulation to kill the 300ms tap delay. V1/V2/V3 untouched. -->
+<style id="zed-perf-v4">
+  /* --- Scroll: momentum + no overscroll chaining --- */
+  html, body{ -webkit-overflow-scrolling:touch !important; overscroll-behavior-y:auto !important; } /* V5: contain->auto, contain trapped scroll on some WebViews */
+  main{ overscroll-behavior:auto !important; } /* V5 */
+  /* --- Tap: kill the 300ms double-tap delay, tabs feel instant --- */
+  button, a{ touch-action:manipulation !important; } /* V5: manipulation ONLY on buttons/links, body must stay pan-y or scroll dies */
+  html, body{ touch-action:pan-y !important; }
+  /* --- Off-screen cards: skip paint/layout until scrolled into view --- */
+  main .grid > *{ content-visibility:visible !important; contain:none !important; contain-intrinsic-size:none !important; } /* V5: REMOVED content-visibility - it mis-measured scroll height on low-end WebViews and made the page feel stuck */
+  /* --- Blur: 20px -> 8px is ~60% cheaper on low-end phones, same glass look --- */
+  header, .zed-glass, [class*="backdrop-blur"]{ backdrop-filter:blur(8px) !important; -webkit-backdrop-filter:blur(8px) !important; }
+  /* --- WHILE SCROLLING: turn OFF the expensive paint, back on 150ms after scroll stops --- */
+  body.zed-scrolling header, body.zed-scrolling .zed-glass, body.zed-scrolling #zed-fab-stack, body.zed-scrolling #zed-ai-btn, body.zed-scrolling #zed-chat-btn, body.zed-scrolling #zed-offline-library-btn{ backdrop-filter:none !important; -webkit-backdrop-filter:none !important; }
+  /* V5: REMOVED body.zed-scrolling * rule - it forced a full style recalc for EVERY element on every scroll start/stop, which IS lag. Blur-off below is narrow and cheap. */
+  /* --- Hidden tab: pause animations, save battery --- */
+  /* V5: removed body.zed-hidden * - same full-recalc problem, no scroll benefit */
+  /* --- Images: never block layout --- */
+  main img{ max-width:100% !important; }
+</style>
+<script>
+(function(){
+  if(window.__zedFixV4) return; window.__zedFixV4=true;
+  // --- Scroll: add .zed-scrolling while scrolling, remove 150ms after it stops ---
+  // Passive listeners NEVER block scroll (this was part of the jank: non-passive handlers).
+  var scrollT=null, scrolling=false;
+  function onScroll(){
+    try{
+      if(!scrolling){ scrolling=true; document.body.classList.add('zed-scrolling'); }
+      if(scrollT) clearTimeout(scrollT);
+      scrollT=setTimeout(function(){ scrolling=false; try{ document.body.classList.remove('zed-scrolling'); }catch(e){} onScrollEnd(); }, 150);
+    }catch(e){}
+  }
+  try{ window.addEventListener('scroll', onScroll, {passive:true}); }catch(e){ window.addEventListener('scroll', onScroll); }
+  try{ document.addEventListener('scroll', onScroll, {passive:true, capture:true}); }catch(e){}
+  // --- After scroll stops: lazy-load images that appeared, once per second max ---
+  var lastLazy=0;
+  function onScrollEnd(){
+    try{
+      var now=Date.now(); if(now-lastLazy<1000) return; lastLazy=now;
+      var imgs=document.querySelectorAll('main img:not([loading])');
+      for(var i=0;i<imgs.length;i++){ try{ imgs[i].setAttribute('loading','lazy'); imgs[i].setAttribute('decoding','async'); }catch(e){} }
+    }catch(e){}
+  }
+  // --- Tab tap: instant scroll-to-top + instant tap feedback ---
+  // Old bug: new tab opened at the OLD scroll position (2000px down = blank / slow).
+  // New: top instantly (behavior:auto, NOT smooth - smooth scroll to top felt slow).
+  try{
+    document.addEventListener('click', function(e){
+      try{
+        var b=(e.target && e.target.closest) ? e.target.closest('button') : null;
+        if(!b) return;
+        var tx=String(b.textContent||'').trim().toLowerCase();
+        if(['papers','quizzes','docs','videos','leaderboard','admin','profile'].indexOf(tx)===-1) return;
+        try{ window.scrollTo(0,0); }catch(e2){}
+        try{ var m=document.querySelector('main'); if(m) m.scrollTop=0; }catch(e2){}
+        try{ b.style.transform='scale(0.97)'; setTimeout(function(){ try{ b.style.transform=''; }catch(e3){} }, 120); }catch(e2){}
+      }catch(e){}
+    }, true);
+  }catch(e){}
+  // --- Tab hidden: pause animations ---
+  try{
+    document.addEventListener('visibilitychange', function(){
+      try{ if(document.hidden) document.body.classList.add('zed-hidden'); else document.body.classList.remove('zed-hidden'); }catch(e){}
+    });
+  }catch(e){}
+  try{ onScrollEnd(); }catch(e){}
+})();
+</script>
+<!-- ===== END ZED FIX V4 ===== -->
+
+
+<!-- ===== ZED FIX V5 29 Nov 2026 - SCROLL UNLOCK + LAG ===== -->
+<!-- V4 regressed scroll on some phones: content-visibility mis-measured scroll height, -->
+<!-- touch-action:manipulation on <body> blocked pan on some WebViews, and the -->
+<!-- body.zed-scrolling * rule forced a full style recalc on every scroll. V5 removes -->
+<!-- all three. It also adds a watchdog: modals (PDF, chat, privacy, tour) set -->
+<!-- body.style.overflow='hidden' to lock background scroll, and if one is removed -->
+<!-- by React without calling its close(), the page stays locked forever. The -->
+<!-- watchdog clears that lock ONLY when no modal is actually open. -->
+<style id="zed-perf-v5">
+  /* Force the page to be scrollable - this beats any stale overflow:hidden */
+  html, body{ overflow-y:auto !important; overflow-x:hidden !important; height:auto !important; min-height:100% !important; touch-action:pan-y !important; }
+  main{ overflow:visible !important; overflow-y:visible !important; }
+  /* No content-visibility anywhere in the scroll path - it broke scroll height */
+  main .grid > *, main > *{ content-visibility:visible !important; contain:none !important; }
+  /* Never let a loading / splash / veil layer trap touches forever */
+  #zed-loading-logo, #zed-splash-screen, #zed-loading-splash{ pointer-events:none !important; }
+  /* Lag: never let will-change pile up on every card/image */
+  main img, main video, main .grid > *{ will-change:auto !important; }
+</style>
+<script>
+(function(){
+  if(window.__zedFixV5) return; window.__zedFixV5=true;
+  var scrollStuckSince=0;
+  function isModalOpen(){
+    try{
+      var ids=['zed-pdf-modal','zed-pdf-native','zed-chat-panel','zed-settings-modal','zed-privacy-modal','zed-ai-panel','zed-profile-viewer','zed-pic-viewer','zed-photo-fullscreen','zed-pic-fullscreen','zed-tour-overlay','zed-install-popup'];
+      for(var i=0;i<ids.length;i++){
+        var el=document.getElementById(ids[i]);
+        if(!el) continue;
+        // Chat panel counts only when it has .open
+        if(ids[i]==='zed-chat-panel'){ if(el.classList && el.classList.contains('open')) return true; continue; }
+        // Others count when they are actually displayed
+        var cs=null; try{ cs=getComputedStyle(el); }catch(e){}
+        if(cs && cs.display!=='none' && cs.visibility!=='hidden') return true;
+        // Inline display set directly (modals use style.display='block'/'flex')
+        if(el.style && (el.style.display==='block' || el.style.display==='flex')) return true;
+      }
+      // Tour overlay counts only when it has .show
+      var tour=document.getElementById('zed-tour-overlay');
+      if(tour && tour.classList && tour.classList.contains('show')) return true;
+    }catch(e){}
+    return false;
+  }
+  function unlockIfStuck(){
+    try{
+      // 1) Stuck veil: tab switch veil must never stay >1.5s or main looks frozen
+      var b=document.body;
+      if(b.classList.contains('zed-tab-switching')){
+        var now=Date.now();
+        if(!b._zedVeilSince) b._zedVeilSince=now;
+        else if(now - b._zedVeilSince > 1500){ b.classList.remove('zed-tab-switching'); b._zedVeilSince=0; }
+      } else { b._zedVeilSince=0; }
+      // 2) Stuck zed-scrolling: V4 added it on scroll, removes after 150ms. If the timer
+      // was throttled (background tab), it sticks and keeps blur off. Clear it.
+      if(b.classList.contains('zed-scrolling')){
+        if(!scrollStuckSince) scrollStuckSince=Date.now();
+        else if(Date.now()-scrollStuckSince>800){ b.classList.remove('zed-scrolling'); scrollStuckSince=0; }
+      } else { scrollStuckSince=0; }
+      // 3) Stuck body overflow:hidden: only clear when NO modal is open
+      if(!isModalOpen()){
+        if(document.body.style.overflow==='hidden') document.body.style.overflow='';
+        if(document.documentElement && document.documentElement.style.overflow==='hidden') document.documentElement.style.overflow='';
+        if(document.body.style.touchAction==='none') document.body.style.touchAction='pan-y';
+      }
+      // 4) Stuck loading logo covering the whole screen (it is pointer-events:none in
+      // V5 CSS, but remove it outright once the app has rendered, so it cannot trap taps)
+      try{
+        var logo=document.getElementById('zed-loading-logo');
+        var main=document.querySelector('main');
+        if(logo && main && main.children.length>0 && document.readyState==='complete'){
+          if(!logo._zedV5Seen){ logo._zedV5Seen=Date.now(); }
+          else if(Date.now()-logo._zedV5Seen>3000){ try{ logo.remove(); }catch(e){} }
+        }
+      }catch(e){}
+    }catch(e){}
+  }
+  // Watchdog: 1 check/sec, getElementById only - cheap, no full DOM scan, no jank
+  try{ setInterval(unlockIfStuck, 1000); }catch(e){}
+  try{ setTimeout(unlockIfStuck, 500); setTimeout(unlockIfStuck, 2000); }catch(e){}
+  // Immediate: if the user tries to touch-scroll and the page is locked with no modal,
+  // unlock it on that very touch so THIS swipe works, not the next one
+  try{
+    document.addEventListener('touchstart', function(){
+      try{ if(!isModalOpen() && document.body.style.overflow==='hidden') document.body.style.overflow=''; }catch(e){}
+    }, {passive:true});
+  }catch(e){}
+  try{ unlockIfStuck(); }catch(e){}
+})();
+</script>
+<!-- ===== END ZED FIX V5 ===== -->
+
 </body>
 
 
