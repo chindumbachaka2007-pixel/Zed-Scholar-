@@ -3663,7 +3663,7 @@ if(h)throw Error(h.message);F(vidFile?"Video uploaded from phone ✓":"Video add
     if(!urlOrId) return null;
     // If it's already an 11-char ID
     if(/^[A-Za-z0-9_-]{11}$/.test(urlOrId)) return urlOrId;
-    let m = urlOrId.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/|youtube-nocookie\.com\/embed\/)([^&\?\s]+)/);
+    let m = urlOrId.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/|v\/|live\/)|youtu\.be\/|youtube-nocookie\.com\/embed\/|m\.youtube\.com\/watch\?v=)([^&\?\s/]+)/);
     if(m) return m[1];
     // try query param
     try {
@@ -3671,7 +3671,12 @@ if(h)throw Error(h.message);F(vidFile?"Video uploaded from phone ✓":"Video add
       let v = u.searchParams.get('v');
       if(v) return v;
     } catch(e){}
-    return urlOrId.slice(0,11);
+    // DOUBLING BUG (fixed 29 Nov 2026): the old fallback returned urlOrId.slice(0,11),
+    // i.e. "https://www" for any non-matching URL — a BOGUS ytId. That bogus ytId was
+    // saved into unlock meta, and since it differs from the real ytId, zedSameVideo()
+    // treated the same video as two different videos forever (1 unlock -> 2, 2 -> 4).
+    // No match now means no ID, never a URL fragment.
+    return null;
   }
 
   function createFacade(videoId, title){
@@ -9284,7 +9289,7 @@ input[placeholder="Search school..."]{ position: relative !important; z-index: 3
   }
   var hourlyMsgs = [
     {t:'🔥 New ECZ papers just dropped!', b:'Open ZED Scholar and check PAPERS now — your next A is waiting.'},
-    {t:'🧠 Your brain needs a workout!', b:'20 balanced ECZ questions are waiting for you. Tap to take your Zed Scholar AI Quiz!'},
+    {t:'🧠 Your brain needs a workout!', b:'10 balanced ECZ questions are waiting for you. Tap to take your Zed Scholar AI Quiz!'},
     {t:'📹 New video just posted!', b:'Watch it before everyone else — it could be the topic in your next exam.'},
     {t:'🏆 Someone just passed you!', b:'Take a quiz now and climb back up the leaderboard. You can do it!'},
     {t:'📚 New docs uploaded!', b:'Fresh notes are in DOCS. Open them now — don\'t let others get ahead.'},
@@ -11994,7 +11999,7 @@ window._zedV15Filter = 'search';
         if((!ex.video_url || ex.video_url==='about:blank') && info.video_url) ex.video_url=info.video_url;
         if(!ex.video_type && info.video_type) ex.video_type=info.video_type;
         if(!ex.thumbnail_url && info.thumbnail_url) ex.thumbnail_url=info.thumbnail_url;
-        if(!ex.ytId && info.ytId) ex.ytId=info.ytId;
+        if((!ex.ytId || !zedValidYtId(ex.ytId)) && zedValidYtId(info.ytId)) ex.ytId=info.ytId;
         if(!ex.origSrc && info.origSrc) ex.origSrc=info.origSrc;
       } else {
         list.push({id:info.id,title:info.title||'Video',subject:info.subject||'',video_url:info.video_url||'',video_type:info.video_type||'mp4',thumbnail_url:info.thumbnail_url||'',ytId:info.ytId||'',origSrc:info.origSrc||'',savedAt:Date.now()});
@@ -12026,12 +12031,16 @@ window._zedV15Filter = 'search';
   // Fix: count = UNION of (meta + live grid unlocked cards), deduped by same-video rule.
   // Two videos are the SAME only if they share ytId, or share URL, or (neither has a
   // distinguishing URL/ytId AND they share title+subject). Different URLs never merge.
+  // A real YouTube ID is 11 chars of letters/digits/_/-. Anything else stored as ytId
+  // (e.g. "https://www" from the old extractId fallback) is bogus — treat as missing.
+  function zedValidYtId(v){ try{ return /^[A-Za-z0-9_-]{6,}$/.test(String(v||'').trim()); }catch(e){ return false; } }
   function zedSameVideo(a, b){
     try{
       if(!a || !b) return false;
       if(a.id && b.id && a.id===b.id) return true;
-      var aYt=String(a.ytId||'').trim(), bYt=String(b.ytId||'').trim();
-      // BOTH have ytId: ytId is decisive. Different ytIds = different videos.
+      var aYt=zedValidYtId(a.ytId) ? String(a.ytId).trim() : '';
+      var bYt=zedValidYtId(b.ytId) ? String(b.ytId).trim() : '';
+      // BOTH have a VALID ytId: ytId is decisive. Different ytIds = different videos.
       if(aYt && bYt) return aYt===bYt;
       // FIX 29 Nov 2026 — DOUBLING BUG: old code did `if(aYt || bYt) return false` here.
       // A meta entry saved WITHOUT ytId (saved while the card was locked/blanked, so
@@ -12045,7 +12054,19 @@ window._zedV15Filter = 'search';
         // Same YouTube video via different embed hosts (youtube.com vs youtube-nocookie.com):
         // one side's URL contains the other side's ytId.
         if((aYt && bUrl.indexOf(aYt)!==-1) || (bYt && aUrl.indexOf(bYt)!==-1)) return true;
-        return false;
+        // DOUBLING BUG (fixed 29 Nov 2026): old code did `return false` here, so the SAME
+        // video never merged when its URL changed form between saves — signed MP4 URLs
+        // re-issued with a new token, embed vs watch URLs, nocookie vs youtube host.
+        // Same video -> 2 meta entries -> pill/view showed 4 for 2 unlocks.
+        // Same storage path ignoring the query token = same video (signed-URL rotation).
+        try{
+          var aPath=String(aUrl).split('?')[0].split('#')[0];
+          var bPath=String(bUrl).split('?')[0].split('#')[0];
+          if(aPath && aPath===bPath) return true;
+        }catch(e){}
+        // Otherwise fall through to the title+subject check below. URLs are weak
+        // identity (many forms for one video); ytId above is the only strong veto,
+        // and it already returned when BOTH sides had a valid, different ytId.
       }
       var aT=String(a.title||'').trim().toLowerCase(), bT=String(b.title||'').trim().toLowerCase();
       var junk=['video','unlocked video','video lesson','this video',''];
@@ -12289,6 +12310,10 @@ window._zedV15Filter = 'search';
     if(card.dataset.zedVideoUrl && card.dataset.zedVideoUrl!=='about:blank') rawUrl=card.dataset.zedVideoUrl;
     if(card.dataset.zedVideoType) type=card.dataset.zedVideoType;
     if(ytId) type='youtube';
+    // DOUBLING BUG (fixed 29 Nov 2026): a bogus ytId stored earlier ("https://www" from
+    // the old extractId fallback) must be discarded BEFORE the stable ID / thumbnail
+    // are built from it, or this card looks like a different video from its own unlock.
+    try{ if(ytId && !/^[A-Za-z0-9_-]{6,}$/.test(ytId)){ ytId=''; type=(card.dataset.zedVideoType||'mp4'); } }catch(e){}
     var thumb=''; if(ytId) thumb='https://i.ytimg.com/vi/'+ytId+'/hqdefault.jpg';
     else if(card.dataset.zedThumb) thumb=card.dataset.zedThumb; // V3: YouTube thumb wins; stale zedThumb (placeholder) must not hide it
     // Stable ID
@@ -12885,7 +12910,11 @@ window._zedV15Filter = 'search';
         }
         items.push(it);
       }
-      meta.forEach(function(m){ _zedPush({id:m.id,title:m.title,subject:m.subject,video_type:m.video_type,thumbnail_url:m.thumbnail_url,video_url:m.video_url,ytId:m.ytId||''}); });
+      meta.forEach(function(m){ _zedPush({id:m.id,title:m.title,subject:m.subject,video_type:m.video_type,thumbnail_url:m.thumbnail_url,video_url:m.video_url,ytId:(zedValidYtId(m.ytId) ? m.ytId : '')}); });
+      // HEAL (29 Nov 2026): if dedupe collapsed doubled entries (same video saved twice
+      // with different URL forms / a bogus ytId), write the collapsed list back so the
+      // doubling does not come back on the next load. Items carry the merged fields.
+      try{ if(items.length>0 && items.length<meta.length){ saveUnlockedMeta(items.map(function(it){ return {id:it.id,title:it.title,subject:it.subject,video_type:it.video_type,thumbnail_url:it.thumbnail_url,video_url:it.video_url,ytId:it.ytId||'',savedAt:Date.now()}; })); } }catch(e){}
       // V6: No default videos injected here. Unlocked view = only real unlocks from getUnlockedMeta().
       // No placeholder cards: an id with no meta has no title/thumbnail/URL, so it
       // cannot be played. The unlock itself stays; repairUnlockMetaFromGrid() fills in
