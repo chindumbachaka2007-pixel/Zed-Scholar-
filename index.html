@@ -2052,7 +2052,7 @@ body.zed-light #zed-settings-btn{ background:#fff !important; color:#111 !import
 .zed-settings-btn-red{width:100% !important;height:44px !important;background:#ff4444 !important;color:#fff !important;border:none !important;border-radius:10px !important;font-weight:800 !important;font-size:13px !important;letter-spacing:.08em !important;cursor:pointer !important;margin-top:16px !important;}
 .zed-settings-close{float:right !important;background:none !important;border:none !important;color:#fff !important;font-size:22px !important;cursor:pointer !important;}
 .zed-pw-wrap{position:relative !important;}
-.zed-eye-btn{position:absolute !important;right:10px !important;top:0 !important;bottom:0 !important;height:100% !important;transform:none !important;display:flex !important;align-items:center !important;justify-content:center !important;margin:0 !important;padding:0 4px !important;background:none !important;border:none !important;font-size:18px !important;cursor:pointer !important;z-index:10 !important;}
+.zed-eye-btn{position:absolute !important;right:10px !important;top:50% !important;transform:translateY(-50%) !important;background:none !important;border:none !important;font-size:18px !important;cursor:pointer !important;z-index:10 !important;}
 </style>
 
 <style>
@@ -2220,19 +2220,10 @@ input[placeholder="Search school..."] + div button:last-child{ border-bottom: no
 input[placeholder="Search school..."] + div.zed-school-hidden{ display: none !important; }
 /* Password eye button - signup + login */
 .zed-pw-eye{
-  /* FIX 29 Nov 2026 — eye centres in its wrapper's height. Wrapper is now the INPUT
-     alone (see fixer below), so this = centred in the input, far right. */
   position: absolute !important;
   right: 10px !important;
-  top: 0 !important;
-  bottom: 0 !important;
-  height: 100% !important;
-  transform: none !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  margin: 0 !important;
-  padding: 0 4px !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
   background: none !important;
   border: none !important;
   font-size: 18px !important;
@@ -3663,7 +3654,7 @@ if(h)throw Error(h.message);F(vidFile?"Video uploaded from phone ✓":"Video add
     if(!urlOrId) return null;
     // If it's already an 11-char ID
     if(/^[A-Za-z0-9_-]{11}$/.test(urlOrId)) return urlOrId;
-    let m = urlOrId.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/|v\/|live\/)|youtu\.be\/|youtube-nocookie\.com\/embed\/|m\.youtube\.com\/watch\?v=)([^&\?\s/]+)/);
+    let m = urlOrId.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/|youtube-nocookie\.com\/embed\/)([^&\?\s]+)/);
     if(m) return m[1];
     // try query param
     try {
@@ -3671,12 +3662,7 @@ if(h)throw Error(h.message);F(vidFile?"Video uploaded from phone ✓":"Video add
       let v = u.searchParams.get('v');
       if(v) return v;
     } catch(e){}
-    // DOUBLING BUG (fixed 29 Nov 2026): the old fallback returned urlOrId.slice(0,11),
-    // i.e. "https://www" for any non-matching URL — a BOGUS ytId. That bogus ytId was
-    // saved into unlock meta, and since it differs from the real ytId, zedSameVideo()
-    // treated the same video as two different videos forever (1 unlock -> 2, 2 -> 4).
-    // No match now means no ID, never a URL fragment.
-    return null;
+    return urlOrId.slice(0,11);
   }
 
   function createFacade(videoId, title){
@@ -4376,22 +4362,9 @@ console.log('[ZED] Welcome popup + fast login active');
       try{ var _pb = inp.parentNode; if(_pb && _pb.querySelector('.zed-pw-eye, .zed-eye-btn')) return; }catch(e){}
       inp.dataset.zedEye = '1';
       inp.dataset.zedEyeBound = '1';
-      // FIX 29 Nov 2026 — wrap the INPUT ALONE in a relative wrapper. Old code made the
-      // whole label+input div relative, so top:50% centred the eye in label+input (too high,
-      // sitting on the label / top edge of the input). Input-only wrapper = eye centred in input.
+      // Wrap in relative div if not already
       var parent = inp.parentNode;
-      var wrap0 = null;
-      if(parent && parent.classList && (parent.classList.contains('zed-pw-wrap-rel') || parent.classList.contains('zed-pw-wrap')) && parent.querySelectorAll('input').length===1){
-        wrap0 = parent;
-      } else if(parent){
-        wrap0 = document.createElement('div');
-        wrap0.className = 'zed-pw-wrap-rel';
-        wrap0.style.cssText = 'position:relative !important;width:100%;display:block;';
-        try{ var _mt0 = window.getComputedStyle ? window.getComputedStyle(inp).marginTop : ''; if(_mt0 && _mt0!=='0px'){ wrap0.style.marginTop = _mt0; inp.style.marginTop = '0px'; } }catch(e){}
-        parent.insertBefore(wrap0, inp);
-        wrap0.appendChild(inp);
-      }
-      parent = wrap0 || parent;
+      if(parent) parent.style.position = 'relative';
       inp.style.paddingRight = '42px';
       var eye = document.createElement('button');
       eye.type = 'button';
@@ -4566,19 +4539,6 @@ console.log('[ZED] Welcome popup + fast login active');
   }
   function addEyeTo(input, btnParent){
     if(!input) return;
-    // FIX 29 Nov 2026 — same as addEyeButtons: eye must anchor to the input alone.
-    // Settings already uses an input-only .zed-pw-wrap — keep it, do not re-wrap.
-    var _par0 = input.parentNode;
-    if(_par0 && _par0.classList && (_par0.classList.contains('zed-pw-wrap-rel') || _par0.classList.contains('zed-pw-wrap')) && _par0.querySelectorAll('input').length===1){
-      // already correct wrapper — fall through, eye goes into it below
-    } else if(_par0){
-      var _w0 = document.createElement('div');
-      _w0.className = 'zed-pw-wrap-rel';
-      _w0.style.cssText = 'position:relative !important;width:100%;display:block;';
-      try{ var _mt00 = window.getComputedStyle ? window.getComputedStyle(input).marginTop : ''; if(_mt00 && _mt00!=='0px'){ _w0.style.marginTop = _mt00; input.style.marginTop = '0px'; } }catch(e){}
-      _par0.insertBefore(_w0, input);
-      _w0.appendChild(input);
-    }
     input.style.paddingRight = '42px';
     var eye = document.createElement('button');
     eye.type = 'button'; eye.className = 'zed-eye-btn'; eye.textContent = '👁️';
@@ -5027,7 +4987,7 @@ console.log('[ZED] Welcome popup + fast login active');
       + '<div style="font-size:20px;font-weight:800;color:#fff;">'+(name||'')+'</div>'
       + (school ? '<div style="color:#A9B8D0;font-size:14px;margin-top:4px;">'+school+'</div>' : '')
       + ((grade||province||district) ? '<div style="color:#A9B8D0;font-size:12px;margin-top:6px;">' + (grade?'Grade '+grade+' • ':'') + (province||'') + (district?' • '+district:'') + '</div>' : '')
-      + ((coins!==undefined||streak!==undefined) ? '<div style="display:flex;gap:8px;justify-content:center;margin-top:12px;"><span style="background:#E8C15A;color:#000;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:800;">'+(coins||0)+' coins</span><span style="background:transparent;color:#04101F;padding:6px 12px;border-radius:999px;font-size:12px;">🔥 '+ (streak||0) +' streak</span></div>' : '')
+      + ((coins!==undefined||streak!==undefined) ? '<div style="display:flex;gap:8px;justify-content:center;margin-top:12px;"><span style="background:#E8C15A;color:#000;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:800;">'+(coins||0)+' coins</span><span style="background:transparent;color:#fff;padding:6px 12px;border-radius:999px;font-size:12px;">🔥 '+ (streak||0) +' streak</span></div>' : '')
       + '</div>';
     document.body.appendChild(overlay);
     overlay.addEventListener('click', function(e){ if(e.target===overlay) overlay.remove(); });
@@ -6261,7 +6221,7 @@ window.zedVerifyAdminCode = async function(code){
     <div id="zed-chat-view" style="display:none;flex:1;flex-direction:column">
       <div id="zed-chat-view-head" style="display:flex;align-items:center;gap:10px;padding:10px 12px;background:#0F2547;border-bottom:1px solid #C9A227">
         <button id="zed-chat-view-back" type="button" style="background:none;border:none;color:#fff;font-size:20px;cursor:pointer">‹</button>
-        <div id="zed-chat-view-avatar" title="Tap to view profile" style="width:40px;height:40px;min-width:40px;border-radius:999px;overflow:hidden;background:#0F2547;display:flex;align-items:center;justify-content:center;font-weight:900;color:#fff;font-size:16px;border:2px solid #E8C15A;cursor:pointer;display:none"></div><div id="zed-chat-view-name" style="flex:1;font-weight:800;color:#fff;font-size:15px;cursor:pointer" title="Tap to view profile"></div>
+        <div id="zed-chat-view-avatar" title="Tap to view profile" style="width:40px;height:40px;min-width:40px;border-radius:999px;overflow:hidden;background:#0F2547;display:flex;align-items:center;justify-content:center;font-weight:900;color:#fff;font-size:16px;border:2px solid #E8C15A;cursor:pointer;display:none"></div><div id="zed-chat-view-name" style="flex:1;font-weight:800;color:#fff;font-size:15px;cursor:pointer" title="Tap to view profile"></div><button id="zed-chat-view-delete" type="button" title="Delete conversation" style="background:none;border:1px solid #C9A227;color:#fff;border-radius:999px;width:36px;height:36px;min-width:36px;font-size:16px;cursor:pointer;flex-shrink:0">🗑</button>
         
       </div>
       <div id="zed-chat-msgs"></div>
@@ -6289,6 +6249,37 @@ window.zedVerifyAdminCode = async function(code){
   function getSentKey(){ var me=getMe(); return me ? 'zed_sent_requests_'+me.id : 'zed_sent_requests'; }
   function getSentRequests(){ try{ return JSON.parse(localStorage.getItem(getSentKey())||'[]'); }catch(e){ return []; } }
   function addSentRequest(id){ try{ var a=getSentRequests(); if(a.indexOf(id)===-1){ a.push(id); localStorage.setItem(getSentKey(), JSON.stringify(a)); } }catch(e){} }
+  function removeSentRequest(id){ try{ var a=getSentRequests().filter(function(x){ return String(x)!==String(id); }); localStorage.setItem(getSentKey(), JSON.stringify(a)); }catch(e){} }
+  // CANCEL a friend request YOU sent: delete only YOUR row (user_id=me). If they already
+  // accepted, both rows exist and this UI never shows, so this never unfriends anyone.
+  async function cancelSentFriendRequest(friendId){
+    var me=getMe(); if(!me || !friendId) return false;
+    try{ await fetch(SUPA_URL+'/rest/v1/friendships?user_id=eq.'+me.id+'&friend_id=eq.'+friendId, {method:'DELETE', headers:headers()}); }catch(e){}
+    try{ removeSentRequest(friendId); }catch(e){}
+    try{ if(window._zedSendingReq) delete window._zedSendingReq[friendId]; }catch(e){}
+    return true;
+  }
+  // DELETED CONVERSATIONS (delete-for-me tombstones): deleting a chat removes it from
+  // THIS phone only — the other person keeps their copy, and messages already sent to
+  // them still deliver. The tombstone stops syncIncomingFromRelay / loadMessages from
+  // re-downloading the deleted history (which would resurrect the chat). A message
+  // NEWER than the delete clears the tombstone, so a fresh message revives the chat.
+  function getDeletedChatsKey(){ var me=getMe(); return me ? 'zed_deleted_chats_'+me.id : 'zed_deleted_chats'; }
+  function getDeletedChats(){ try{ var v=JSON.parse(localStorage.getItem(getDeletedChatsKey())||'{}'); return (v && typeof v==='object') ? v : {}; }catch(e){ return {}; } }
+  function markChatDeleted(fid){ try{ var d=getDeletedChats(); d[String(fid)]=new Date().toISOString(); localStorage.setItem(getDeletedChatsKey(), JSON.stringify(d)); }catch(e){} }
+  function clearChatDeleted(fid){ try{ var d=getDeletedChats(); if(d[String(fid)]!==undefined){ delete d[String(fid)]; localStorage.setItem(getDeletedChatsKey(), JSON.stringify(d)); } }catch(e){} }
+  async function deleteConversation(fid){
+    if(!fid) return;
+    try{ localMsgsSave(String(fid), []); }catch(e){}
+    // Drop queued unsent messages to them, or the outbox would send them after the delete.
+    try{ var ob=_localGet(getOutboxKey(), []); var keep=(ob||[]).filter(function(it){ return String(it.receiver_id)!==String(fid); }); _localSet(getOutboxKey(), keep); }catch(e){}
+    // Clear the cached last-message preview, or the offline list keeps showing the deleted chat.
+    try{ if(window._zedLastMsgs) delete window._zedLastMsgs[String(fid)]; }catch(e){}
+    try{ var _fc=zedCacheGet('zed_friends_cache_v1'); if(_fc && _fc.friends){ _fc.friends.forEach(function(fr){ if(String(fr.id)===String(fid)) fr.lastMsg=null; }); zedCacheSet('zed_friends_cache_v1', _fc); } }catch(e){}
+    try{ markChatDeleted(fid); }catch(e){}
+    try{ _lastMsgsKey=''; }catch(e){}
+    try{ updateChatBadge(); }catch(e){}
+  }
   // Robust friendships fetch: 2 separate calls (no OR) - OR sometimes fails on some phones
   async function fetchFriendships(me){
     var all=[];
@@ -6401,6 +6392,9 @@ window.zedVerifyAdminCode = async function(code){
         var r=rows[i]; if(!r || !r.id) continue;
         var d=decodeRelayText(r.text||'');
         var fid=(String(r.sender_id)===String(me.id) ? String(r.receiver_id) : String(r.sender_id)); /* FIX: sender rows go under friend id, receiver rows under sender id */
+        // DELETED CHAT: skip rows from before the delete, or sync resurrects the chat.
+        // A row newer than the delete = a fresh message after deleting -> revive the chat.
+        try{ var _del=getDeletedChats(); var _delAt=_del[String(fid)]; if(_delAt){ var _rt=new Date(r.created_at||0).getTime(); var _dt=new Date(_delAt).getTime(); if(_rt<=_dt) continue; clearChatDeleted(fid); } }catch(e){}
         if(d.op==='edit' && d.target_cid){
           var _arr=localMsgsGet(fid);
           for(var _j=0;_j<_arr.length;_j++){ if(String(_arr[_j].id)===String(d.target_cid)){ _arr[_j].text=encodeRelayText(d.text, d.image, {cid:d.target_cid, op:'new'}); _arr[_j].image=(d.image||null); _arr[_j].edited=true; break; } }
@@ -6509,6 +6503,17 @@ window.zedVerifyAdminCode = async function(code){
     if(viewEl.style.display==='flex'){ showList(); } else { closeChats(); }
   });
   document.getElementById('zed-chat-view-back').addEventListener('click', showList);
+  // Delete conversation (delete-for-me): clears YOUR copy, keeps the friendship.
+  var _delConvBtn=document.getElementById('zed-chat-view-delete');
+  if(_delConvBtn) _delConvBtn.addEventListener('click', async function(){
+    if(!currentFriend) return;
+    var _name=currentFriend.name||'this chat';
+    if(!confirm('Delete this conversation with '+_name+'?\n\nYour messages will be removed from this phone. You will stay friends, and a new message from them will start a fresh conversation.')) return;
+    var _fid=currentFriend.id;
+    currentFriend=null; // stop the 3s poll reloading it
+    await deleteConversation(_fid);
+    showList();
+  });
   // Tabs: CHATS / FRIENDS / REQUESTS
   var currentTab='chats';
   function switchChatTab(tab){
@@ -6653,6 +6658,7 @@ window.zedVerifyAdminCode = async function(code){
           }
         }
         if(outgoing.length>0){
+          var oh=document.createElement('div'); oh.style.cssText='padding:12px;font-weight:900;color:#A9B8D0'; oh.textContent='✉️ REQUESTS YOU SENT ('+outgoing.length+') — Tap CANCEL to take one back'; renderEl.appendChild(oh);
           var _seenProfileOut={};
           for(var j=0;j<outgoing.length;j++){
             if(mySeq!==_loadReqSeq){ _loadReqBusy=false; return; }
@@ -6662,7 +6668,16 @@ window.zedVerifyAdminCode = async function(code){
             var _pidOut=p2.id||oid; if(_seenProfileOut[_pidOut]) continue; _seenProfileOut[_pidOut]=true;
             var card2=document.createElement('div');
             card2.style.cssText='display:flex;gap:8px;align-items:center;background:#0F2547;border:1px solid #C9A227;border-radius:12px;padding:8px;margin:0 10px 8px';
-            card2.innerHTML='<div class="zed-req-person" data-zed-profile-id="'+(p2.id||'')+'" data-zed-dir="out" title="Tap to view profile" style="display:flex;align-items:center;gap:10px;flex:1;min-width:0;cursor:pointer"><div class="zed-friends-avatar" data-profile-id="'+(p2.id||'')+'" title="Tap to view profile pic" style="width:44px;height:44px;min-width:44px;border-radius:999px;overflow:hidden;background:#0F2547;display:flex;align-items:center;justify-content:center;font-weight:900;color:#fff;font-size:16px;border:2px solid #E8C15A;cursor:pointer">'+((p2.avatar||p2.avatar_url)?'<img src="'+(p2.avatar||p2.avatar_url)+'" style="width:100%;height:100%;object-fit:cover" />':(p2.name||'S')[0])+'</div><div style="min-width:0;flex:1"><div style="font-weight:700;color:#fff;font-size:13px;line-height:1.2;white-space:normal;word-break:keep-all;overflow-wrap:normal">'+(p2.name||'Student')+'</div><div style="font-size:11px;color:#A9B8D0;line-height:1.2;white-space:normal;word-break:keep-all;overflow-wrap:normal">'+(p2.school||'')+'</div><div style="font-size:11px;color:#A9B8D0;white-space:nowrap">Tap to view profile</div></div></div><span style="background:#14315A;color:#A9B8D0;border-radius:999px;padding:5px 7px;font-size:10px;font-weight:900;white-space:nowrap;flex-shrink:0">✓ REQUEST SENT</span>';
+            card2.innerHTML='<div class="zed-req-person" data-zed-profile-id="'+(p2.id||'')+'" data-zed-dir="out" title="Tap to view profile" style="display:flex;align-items:center;gap:10px;flex:1;min-width:0;cursor:pointer"><div class="zed-friends-avatar" data-profile-id="'+(p2.id||'')+'" title="Tap to view profile pic" style="width:44px;height:44px;min-width:44px;border-radius:999px;overflow:hidden;background:#0F2547;display:flex;align-items:center;justify-content:center;font-weight:900;color:#fff;font-size:16px;border:2px solid #E8C15A;cursor:pointer">'+((p2.avatar||p2.avatar_url)?'<img src="'+(p2.avatar||p2.avatar_url)+'" style="width:100%;height:100%;object-fit:cover" />':(p2.name||'S')[0])+'</div><div style="min-width:0;flex:1"><div style="font-weight:700;color:#fff;font-size:13px;line-height:1.2;white-space:normal;word-break:keep-all;overflow-wrap:normal">'+(p2.name||'Student')+'</div><div style="font-size:11px;color:#A9B8D0;line-height:1.2;white-space:normal;word-break:keep-all;overflow-wrap:normal">'+(p2.school||'')+'</div><div style="font-size:11px;color:#A9B8D0;white-space:nowrap">Tap to view profile</div></div></div><span style="background:#14315A;color:#A9B8D0;border-radius:999px;padding:5px 7px;font-size:10px;font-weight:900;white-space:nowrap;flex-shrink:0">✓ REQUEST SENT</span><button data-act="cancel" style="background:#14315A;color:#fff;border:1px solid #C9A227;border-radius:999px;padding:7px 10px;font-weight:900;font-size:11px;cursor:pointer;white-space:nowrap;flex-shrink:0">✕ CANCEL</button>';
+            (function(oid2, cardEl2, pname){
+              cardEl2.querySelector('[data-act="cancel"]').addEventListener('click', async function(){
+                var _b=this; if(_b.disabled) return;
+                if(!confirm('Cancel your friend request to '+pname+'?')) return;
+                _b.disabled=true; _b.textContent='Cancelling...';
+                await cancelSentFriendRequest(oid2);
+                _lastReqKey=''; loadRequestsTab(); loadFriends(); updateChatBadge();
+              });
+            })(oid, card2, p2.name||'Student');
             renderEl.appendChild(card2);
           }
         }
@@ -6783,7 +6798,7 @@ window.zedVerifyAdminCode = async function(code){
         if(!st){
           btnHtml='<button style="background:#E8C15A;color:#04101F;border:none;border-radius:999px;padding:7px 12px;font-weight:900;font-size:12px;cursor:pointer">ADD +</button>';
         } else if(st.status==='pending' && st.dir==='out'){
-          btnHtml='<button disabled style="background:#14315A;color:#A9B8D0;border:none;border-radius:999px;padding:7px 12px;font-weight:900;font-size:12px">✓ REQUEST SENT</button>';
+          btnHtml='<button style="background:#14315A;color:#fff;border:1px solid #C9A227;border-radius:999px;padding:7px 12px;font-weight:900;font-size:12px;cursor:pointer">✕ CANCEL REQUEST</button>';
         } else if(st.status==='pending' && st.dir==='in'){
           btnHtml='<button style="background:#E8C15A;color:#000;border:none;border-radius:999px;padding:7px 12px;font-weight:900;font-size:12px;cursor:pointer">ACCEPT</button>';
         } else {
@@ -6834,6 +6849,14 @@ window.zedVerifyAdminCode = async function(code){
             await fetch(SUPA_URL+'/rest/v1/friendships', {method:'POST', headers:headers(), body: JSON.stringify({user_id:me.id, friend_id:r.id})});
             btn.textContent='✓ FRIENDS'; btn.disabled=true; btn.style.background='#222'; btn.style.color='#E8C15A';
             loadFriends();
+          });
+        } else if(st.status==='pending' && st.dir==='out'){
+          btn.addEventListener('click', async function(){
+            if(!confirm('Cancel your friend request to '+(r.name||'this student')+'?')) return;
+            btn.disabled=true; btn.textContent='Cancelling...';
+            await cancelSentFriendRequest(r.id);
+            loadFriends();
+            try{ var _inp=document.getElementById('zed-chat-search-input'); if(_inp) _inp.dispatchEvent(new Event('input', {bubbles:true})); }catch(e){}
           });
         }
         resEl.appendChild(d);
@@ -6895,8 +6918,8 @@ window.zedVerifyAdminCode = async function(code){
         }catch(e){ tick=''; }
         var row=document.createElement('div'); row.className='zed-chat-friend';
         var av=(f.avatar||f.avatar_url||'');
-        row.innerHTML='<div class="zed-chat-avatar" data-profile-id="'+(f.id||'')+'" title="Tap to view profile pic" style="position:relative;width:44px;height:44px;min-width:44px;border-radius:999px;overflow:visible;background:#0F2547;display:flex;align-items:center;justify-content:center;font-weight:900;color:#fff;font-size:18px;border:2px solid #E8C15A;cursor:pointer"><span style="display:flex;width:100%;height:100%;border-radius:999px;overflow:hidden;align-items:center;justify-content:center">'+(av?'<img src="'+av+'" style="width:100%;height:100%;object-fit:cover" />':(f.name||'S')[0])+'</span></div><div style="flex:1;min-width:0"><div style="font-weight:800;color:#fff;font-size:15px;display:flex;justify-content:space-between;gap:8px"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+(f.name||'Student')+'</span><span style="font-size:11px;color:#A9B8D0;font-weight:400;display:flex;flex-direction:column;align-items:flex-end;gap:2px"><span>'+timeStr+'</span>'+tick+'</span></div><div style="font-size:13px;color:#A9B8D0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+(lastMsg ? (isMeLast?'You: ':'')+msgPreview(lastMsg) : (f.school||'')+' • '+(f.grade||''))+'</div></div>';
-        (function(friend){ row.addEventListener('click', function(e){ var _av=e.target.closest && e.target.closest('.zed-chat-avatar'); if(_av){ e.stopPropagation(); if(window.zedOpenProfilePic) window.zedOpenProfilePic(friend); else if(window.zedOpenUserProfile) window.zedOpenUserProfile(friend,{friendStatus:{status:'accepted',dir:'both'}}); return; } showView(friend); }); })(f);
+        row.innerHTML='<div class="zed-chat-avatar" data-profile-id="'+(f.id||'')+'" title="Tap to view profile pic" style="position:relative;width:44px;height:44px;min-width:44px;border-radius:999px;overflow:visible;background:#0F2547;display:flex;align-items:center;justify-content:center;font-weight:900;color:#fff;font-size:18px;border:2px solid #E8C15A;cursor:pointer"><span style="display:flex;width:100%;height:100%;border-radius:999px;overflow:hidden;align-items:center;justify-content:center">'+(av?'<img src="'+av+'" style="width:100%;height:100%;object-fit:cover" />':(f.name||'S')[0])+'</span></div><div style="flex:1;min-width:0"><div style="font-weight:800;color:#fff;font-size:15px;display:flex;justify-content:space-between;gap:8px"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+(f.name||'Student')+'</span><span style="font-size:11px;color:#A9B8D0;font-weight:400;display:flex;flex-direction:column;align-items:flex-end;gap:2px"><span>'+timeStr+'</span>'+tick+'</span></div><div style="font-size:13px;color:#A9B8D0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+(lastMsg ? (isMeLast?'You: ':'')+msgPreview(lastMsg) : (f.school||'')+' • '+(f.grade||''))+'</div></div><button class="zed-chat-row-delete" title="Delete conversation" style="background:none;border:1px solid #C9A227;color:#fff;border-radius:999px;width:32px;height:32px;min-width:32px;font-size:14px;cursor:pointer;flex-shrink:0;margin-left:4px">🗑</button>';
+        (function(friend){ row.addEventListener('click', function(e){ var _del=e.target.closest && e.target.closest('.zed-chat-row-delete'); if(_del){ e.stopPropagation(); (async function(){ if(!confirm('Delete this conversation with '+(friend.name||'this friend')+'?\n\nYour messages will be removed from this phone. You will stay friends.')) return; await deleteConversation(friend.id); loadFriends(); updateChatBadge(); })(); return; } var _av=e.target.closest && e.target.closest('.zed-chat-avatar'); if(_av){ e.stopPropagation(); if(window.zedOpenProfilePic) window.zedOpenProfilePic(friend); else if(window.zedOpenUserProfile) window.zedOpenUserProfile(friend,{friendStatus:{status:'accepted',dir:'both'}}); return; } showView(friend); }); })(f);
         renderEl.appendChild(row);
       });
       listEl.innerHTML=''; while(renderEl.firstChild) listEl.appendChild(renderEl.firstChild);
@@ -7035,8 +7058,8 @@ window.zedVerifyAdminCode = async function(code){
         }
         var timeStr='';
         if(lastMsg){ var d=new Date(lastMsg.created_at); timeStr=d.getHours()+':'+String(d.getMinutes()).padStart(2,'0'); }
-        row.innerHTML='<div class="zed-chat-avatar" data-profile-id="'+f.id+'" title="Tap to view profile pic" style="width:44px;height:44px;min-width:44px;border-radius:999px;overflow:hidden;background:#0F2547;display:flex;align-items:center;justify-content:center;font-weight:900;color:#fff;font-size:18px;border:2px solid #E8C15A;cursor:pointer">'+((f.avatar||f.avatar_url)?'<img src="'+(f.avatar||f.avatar_url)+'" style="width:100%;height:100%;object-fit:cover" />':(f.name||'S')[0])+'</div><div style="flex:1;min-width:0"><div style="font-weight:800;color:#fff;font-size:15px;display:flex;justify-content:space-between;gap:8px"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+(f.name||'Student')+'</span><span style="font-size:11px;color:#A9B8D0;font-weight:400;display:flex;flex-direction:column;align-items:flex-end;gap:2px"><span>'+timeStr+'</span>'+tick+'</span></div><div style="font-size:13px;color:#A9B8D0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+(lastMsg ? (isMeLast ? 'You: ' : '') + msgPreview(lastMsg) : (f.school||'')+' • '+(f.grade||''))+'</div></div>';
-        (function(friend){ row.addEventListener('click', function(e){ var _av=e.target.closest && e.target.closest('.zed-chat-avatar'); if(_av){ e.stopPropagation(); if(window.zedOpenProfilePic) window.zedOpenProfilePic(friend); else if(window.zedOpenUserProfile) window.zedOpenUserProfile(friend, {friendStatus:{status:'accepted',dir:'both'}}); return; } showView(friend); }); })(f);
+        row.innerHTML='<div class="zed-chat-avatar" data-profile-id="'+f.id+'" title="Tap to view profile pic" style="width:44px;height:44px;min-width:44px;border-radius:999px;overflow:hidden;background:#0F2547;display:flex;align-items:center;justify-content:center;font-weight:900;color:#fff;font-size:18px;border:2px solid #E8C15A;cursor:pointer">'+((f.avatar||f.avatar_url)?'<img src="'+(f.avatar||f.avatar_url)+'" style="width:100%;height:100%;object-fit:cover" />':(f.name||'S')[0])+'</div><div style="flex:1;min-width:0"><div style="font-weight:800;color:#fff;font-size:15px;display:flex;justify-content:space-between;gap:8px"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+(f.name||'Student')+'</span><span style="font-size:11px;color:#A9B8D0;font-weight:400;display:flex;flex-direction:column;align-items:flex-end;gap:2px"><span>'+timeStr+'</span>'+tick+'</span></div><div style="font-size:13px;color:#A9B8D0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+(lastMsg ? (isMeLast ? 'You: ' : '') + msgPreview(lastMsg) : (f.school||'')+' • '+(f.grade||''))+'</div></div><button class="zed-chat-row-delete" title="Delete conversation" style="background:none;border:1px solid #C9A227;color:#fff;border-radius:999px;width:32px;height:32px;min-width:32px;font-size:14px;cursor:pointer;flex-shrink:0;margin-left:4px">🗑</button>';
+        (function(friend){ row.addEventListener('click', function(e){ var _del=e.target.closest && e.target.closest('.zed-chat-row-delete'); if(_del){ e.stopPropagation(); (async function(){ if(!confirm('Delete this conversation with '+(friend.name||'this friend')+'?\n\nYour messages will be removed from this phone. You will stay friends.')) return; await deleteConversation(friend.id); loadFriends(); updateChatBadge(); })(); return; } var _av=e.target.closest && e.target.closest('.zed-chat-avatar'); if(_av){ e.stopPropagation(); if(window.zedOpenProfilePic) window.zedOpenProfilePic(friend); else if(window.zedOpenUserProfile) window.zedOpenUserProfile(friend, {friendStatus:{status:'accepted',dir:'both'}}); return; } showView(friend); }); })(f);
         renderEl.appendChild(row);
       }
       try{ zedSaveFriendsCache(friends, window._zedLastMsgs||{}); }catch(e){}
@@ -7126,7 +7149,7 @@ window.zedVerifyAdminCode = async function(code){
     });
     msgsEl.scrollTop=msgsEl.scrollHeight;
   }
-  async function loadMessages(){ if(!currentFriend) return; try{ renderLocalMessages(); }catch(e){} try{ var me2=getMe(); if(me2){ var fid2=String(currentFriend.id); var allRows=[]; try{ var r1=await fetch(SUPA_URL+'/rest/v1/chat_messages?select=*&sender_id=eq.'+encodeURIComponent(me2.id)+'&receiver_id=eq.'+encodeURIComponent(fid2)+'&order=created_at.asc&limit=300', {headers:headers()}); if(r1.ok){ var a1=await r1.json(); if(Array.isArray(a1)) allRows=allRows.concat(a1); } else { showChatRlsBanner(r1.status, 'GET chat_messages'); } }catch(e){} try{ var r2=await fetch(SUPA_URL+'/rest/v1/chat_messages?select=*&sender_id=eq.'+encodeURIComponent(fid2)+'&receiver_id=eq.'+encodeURIComponent(me2.id)+'&order=created_at.asc&limit=300', {headers:headers()}); if(r2.ok){ var a2=await r2.json(); if(Array.isArray(a2)) allRows=allRows.concat(a2); } else { showChatRlsBanner(r2.status, 'GET chat_messages'); } }catch(e){} allRows.sort(function(a,b){ return new Date(a.created_at||0)-new Date(b.created_at||0); }); for(var i=0;i<allRows.length;i++){ var rr=allRows[i]; if(!rr||!rr.id) continue; var dd=decodeRelayText(rr.text||''); if(dd.op==='delete'&&dd.target_cid){ var _arrD=localMsgsGet(fid2); var _f=_arrD.filter(function(x){ return String(x.id)!==String(dd.target_cid); }); if(_f.length!==_arrD.length) localMsgsSave(fid2,_f); continue; } if(dd.op==='edit'&&dd.target_cid){ var _arrE=localMsgsGet(fid2); for(var _j=0;_j<_arrE.length;_j++){ if(String(_arrE[_j].id)===String(dd.target_cid)){ _arrE[_j].text=encodeRelayText(dd.text, dd.image, {cid:dd.target_cid, op:'new'}); _arrE[_j].image=(dd.image||null); _arrE[_j].edited=true; break; } } localMsgsSave(fid2,_arrE); continue; } var _cid=dd.cid||('relay-'+rr.id); var _ex=localMsgsGet(fid2); var _has=false; for(var _k=0;_k<_ex.length;_k++){ if(String(_ex[_k].id)===String(_cid)||String(_ex[_k].relay_id)===String(rr.id)){ _has=true; break; } } if(!_has){ localMsgsAdd(fid2, {id:_cid, relay_id:rr.id, sender_id:rr.sender_id, receiver_id:rr.receiver_id, text:encodeRelayText(dd.text, dd.image, {cid:_cid, op:'new'}), image:(dd.image||null), created_at:rr.created_at, read_at:rr.read_at||null, _delivered:true, _sending:false, _failed:false}); } else { var _arrU=localMsgsGet(fid2); for(var _u=0;_u<_arrU.length;_u++){ if(String(_arrU[_u].id)===String(_cid)||String(_arrU[_u].relay_id)===String(rr.id)){ _arrU[_u]._sending=false; _arrU[_u]._failed=false; _arrU[_u]._delivered=true; if(rr.id) _arrU[_u].relay_id=rr.id; if(rr.read_at) _arrU[_u].read_at=rr.read_at; break; } } localMsgsSave(fid2, _arrU); } } renderLocalMessages(); } }catch(e){} try{ var added=await syncIncomingFromRelay(); if(added) renderLocalMessages(); }catch(e){} try{ localMsgsMarkRead(currentFriend.id); renderLocalMessages(); }catch(e){} }    function startEditChatMessage(m){
+  async function loadMessages(){ if(!currentFriend) return; try{ renderLocalMessages(); }catch(e){} try{ var me2=getMe(); if(me2){ var fid2=String(currentFriend.id); var allRows=[]; try{ var r1=await fetch(SUPA_URL+'/rest/v1/chat_messages?select=*&sender_id=eq.'+encodeURIComponent(me2.id)+'&receiver_id=eq.'+encodeURIComponent(fid2)+'&order=created_at.asc&limit=300', {headers:headers()}); if(r1.ok){ var a1=await r1.json(); if(Array.isArray(a1)) allRows=allRows.concat(a1); } else { showChatRlsBanner(r1.status, 'GET chat_messages'); } }catch(e){} try{ var r2=await fetch(SUPA_URL+'/rest/v1/chat_messages?select=*&sender_id=eq.'+encodeURIComponent(fid2)+'&receiver_id=eq.'+encodeURIComponent(me2.id)+'&order=created_at.asc&limit=300', {headers:headers()}); if(r2.ok){ var a2=await r2.json(); if(Array.isArray(a2)) allRows=allRows.concat(a2); } else { showChatRlsBanner(r2.status, 'GET chat_messages'); } }catch(e){} allRows.sort(function(a,b){ return new Date(a.created_at||0)-new Date(b.created_at||0); }); for(var i=0;i<allRows.length;i++){ var rr=allRows[i]; if(!rr||!rr.id) continue; try{ var _del2=getDeletedChats(); var _delAt2=_del2[String(fid2)]; if(_delAt2){ var _rt2=new Date(rr.created_at||0).getTime(); var _dt2=new Date(_delAt2).getTime(); if(_rt2<=_dt2) continue; clearChatDeleted(fid2); } }catch(e){} var dd=decodeRelayText(rr.text||''); if(dd.op==='delete'&&dd.target_cid){ var _arrD=localMsgsGet(fid2); var _f=_arrD.filter(function(x){ return String(x.id)!==String(dd.target_cid); }); if(_f.length!==_arrD.length) localMsgsSave(fid2,_f); continue; } if(dd.op==='edit'&&dd.target_cid){ var _arrE=localMsgsGet(fid2); for(var _j=0;_j<_arrE.length;_j++){ if(String(_arrE[_j].id)===String(dd.target_cid)){ _arrE[_j].text=encodeRelayText(dd.text, dd.image, {cid:dd.target_cid, op:'new'}); _arrE[_j].image=(dd.image||null); _arrE[_j].edited=true; break; } } localMsgsSave(fid2,_arrE); continue; } var _cid=dd.cid||('relay-'+rr.id); var _ex=localMsgsGet(fid2); var _has=false; for(var _k=0;_k<_ex.length;_k++){ if(String(_ex[_k].id)===String(_cid)||String(_ex[_k].relay_id)===String(rr.id)){ _has=true; break; } } if(!_has){ localMsgsAdd(fid2, {id:_cid, relay_id:rr.id, sender_id:rr.sender_id, receiver_id:rr.receiver_id, text:encodeRelayText(dd.text, dd.image, {cid:_cid, op:'new'}), image:(dd.image||null), created_at:rr.created_at, read_at:rr.read_at||null, _delivered:true, _sending:false, _failed:false}); } else { var _arrU=localMsgsGet(fid2); for(var _u=0;_u<_arrU.length;_u++){ if(String(_arrU[_u].id)===String(_cid)||String(_arrU[_u].relay_id)===String(rr.id)){ _arrU[_u]._sending=false; _arrU[_u]._failed=false; _arrU[_u]._delivered=true; if(rr.id) _arrU[_u].relay_id=rr.id; if(rr.read_at) _arrU[_u].read_at=rr.read_at; break; } } localMsgsSave(fid2, _arrU); } } renderLocalMessages(); } }catch(e){} try{ var added=await syncIncomingFromRelay(); if(added) renderLocalMessages(); }catch(e){} try{ localMsgsMarkRead(currentFriend.id); renderLocalMessages(); }catch(e){} }    function startEditChatMessage(m){
     try{
       if(!currentFriend) return;
       var cur=msgTextOf(m);
@@ -8059,7 +8082,7 @@ input[placeholder="Search school..."]{ position: relative !important; z-index: 3
 <style>
 /* ZED - Facebook-style profile viewer */
 #zed-profile-viewer{position:fixed !important;inset:0 !important;z-index:999999 !important;background:rgba(0,0,0,0.88) !important;display:flex !important;align-items:flex-start !important;justify-content:center !important;padding:16px !important;overflow-y:auto !important}
-.zed-profile-card{background:#0F2547 !important;border:1px solid #C9A227 !important;border-radius:22px !important;width:100% !important;max-width:380px !important;overflow:hidden !important;margin:20px auto !important}
+.zed-profile-card{background:#0F2547 !important;border:1px solid #C9A227 !important;border-radius:22px !important;width:100% !important;max-width:380px !important;overflow:hidden !important;margin:20px auto !important;position:relative !important}
 .zed-profile-cover{height:110px;background:linear-gradient(135deg,#1a3a1a,#04101F) !important;position:relative}
 .zed-profile-pic{width:140px;height:140px;border-radius:999px;overflow:hidden;background:#0F2547;display:flex;align-items:center;justify-content:center;font-size:56px;font-weight:900;color:#fff;border:4px solid #E8C15A;margin:-70px auto 0;position:relative;z-index:2;cursor:pointer}
 .zed-profile-pic img{width:100%;height:100%;object-fit:cover}
@@ -8110,7 +8133,7 @@ input[placeholder="Search school..."]{ position: relative !important; z-index: 3
     } else if(status==='accepted'){
       btnHtml='<button class="zed-profile-btn" id="zed-prof-msg" style="background:#E8C15A;color:#04101F">\uD83D\uDCAC Message</button><button class="zed-profile-btn" disabled style="background:#0F2547;color:#A9B8D0;border:1px solid #E8C15A">\u2713 Friends</button>';
     } else if(status==='pending' && dir==='out'){
-      btnHtml='<button class="zed-profile-btn" disabled style="background:#14315A;color:#A9B8D0">\u2713 Request Sent</button>';
+      btnHtml='<button class="zed-profile-btn" id="zed-prof-cancel" style="background:#14315A;color:#fff;border:1px solid #C9A227">\u2715 Cancel Request</button>';
     } else if(status==='pending' && dir==='in'){
       btnHtml='<button class="zed-profile-btn" id="zed-prof-accept" style="background:#E8C15A;color:#000">Accept Request</button>';
     } else {
@@ -8119,7 +8142,7 @@ input[placeholder="Search school..."]{ position: relative !important; z-index: 3
     overlay.innerHTML =
       '<div class="zed-profile-card">'
       + '<div class="zed-profile-cover"></div>'
-      + '<div style="text-align:right;padding:0 12px;margin-top:-100px;position:relative;z-index:3"><button type="button" id="zed-prof-close" style="background:rgba(0,0,0,0.5);border:none;color:#fff;font-size:20px;width:36px;height:36px;border-radius:999px;cursor:pointer">\u2715</button></div>'
+      + '<div style="text-align:right;padding:0 12px;position:absolute;top:10px;left:0;right:0;z-index:3"><button type="button" id="zed-prof-close" style="background:rgba(0,0,0,0.5);border:none;color:#fff;font-size:20px;width:36px;height:36px;border-radius:999px;cursor:pointer">\u2715</button></div>'
       + '<div class="zed-profile-pic" id="zed-prof-pic" title="Tap to view photo">'+(av?'<img src="'+esc(av)+'" />':esc(initial))+'</div>'
       + '<div style="text-align:center;padding:12px 16px 4px"><div style="font-size:22px;font-weight:900;color:#fff">'+esc(u.name||'Student')+'</div>'
       + (u.school?'<div style="color:#A9B8D0;font-size:14px;margin-top:4px">'+esc(u.school)+'</div>':'')
@@ -8153,6 +8176,15 @@ input[placeholder="Search school..."]{ position: relative !important; z-index: 3
         if(resp.status===201||resp.status===200||resp.status===204||resp.status===409){ try{ addSentRequest(u.id); }catch(_e){} addBtn.textContent='\u2713 Request Sent'; addBtn.style.background='#333'; addBtn.style.color='#A9B8D0'; }
         else { try{ if(window._zedSendingReq) delete window._zedSendingReq[u.id]; }catch(_e){} addBtn.textContent='Tap to retry'; addBtn.disabled=false; }
       }catch(e){ try{ if(window._zedSendingReq) delete window._zedSendingReq[u.id]; }catch(_e){} addBtn.textContent='Tap to retry'; addBtn.disabled=false; }
+    }); }
+    var cancelBtn=overlay.querySelector('#zed-prof-cancel');
+    if(cancelBtn){ cancelBtn.addEventListener('click', async function(){
+      if(cancelBtn.disabled) return;
+      if(!confirm('Cancel your friend request to '+(u.name||'this student')+'?')) return;
+      cancelBtn.textContent='Cancelling...'; cancelBtn.disabled=true;
+      try{ var _me2=getMe(); if(_me2) await fetch(SUPA_URL+'/rest/v1/friendships?user_id=eq.'+_me2.id+'&friend_id=eq.'+u.id, {method:'DELETE', headers:headers()}); }catch(e){}
+      try{ var _me3=getMe(); var _sk=_me3 ? 'zed_sent_requests_'+_me3.id : 'zed_sent_requests'; var _a=JSON.parse(localStorage.getItem(_sk)||'[]').filter(function(x){ return String(x)!==String(u.id); }); localStorage.setItem(_sk, JSON.stringify(_a)); }catch(e){}
+      overlay.remove(); openProfile(u, {friendStatus:{status:'none',dir:''}});
     }); }
     var accBtn=overlay.querySelector('#zed-prof-accept');
     if(accBtn){ accBtn.addEventListener('click', async function(){
@@ -9289,7 +9321,7 @@ input[placeholder="Search school..."]{ position: relative !important; z-index: 3
   }
   var hourlyMsgs = [
     {t:'🔥 New ECZ papers just dropped!', b:'Open ZED Scholar and check PAPERS now — your next A is waiting.'},
-    {t:'🧠 Your brain needs a workout!', b:'10 balanced ECZ questions are waiting for you. Tap to take your Zed Scholar AI Quiz!'},
+    {t:'🧠 Your brain needs a workout!', b:'20 balanced ECZ questions are waiting for you. Tap to take your Zed Scholar AI Quiz!'},
     {t:'📹 New video just posted!', b:'Watch it before everyone else — it could be the topic in your next exam.'},
     {t:'🏆 Someone just passed you!', b:'Take a quiz now and climb back up the leaderboard. You can do it!'},
     {t:'📚 New docs uploaded!', b:'Fresh notes are in DOCS. Open them now — don\'t let others get ahead.'},
@@ -10640,50 +10672,17 @@ header *{ transition:none!important; animation:none!important; }
     if(btn) btn.textContent = playing ? '⏸ Pause' : '▶ Play';
     card.dataset.zedPlaying = playing ? '1' : '0';
   }
-  function pauseOtherCards(except){
-    // FIX 29 Nov 2026 — ONE VIDEO AT A TIME.
-    // Old code only paused cards flagged zedPlaying==='1'. A video started by tapping its
-    // thumbnail (yt-lite facade loads autoplay=1 directly, never sets the flag) or by
-    // YouTube's OWN Play button inside the iframe (flag only updates if API messages
-    // arrive) was skipped here, so it kept playing under the new video — mixed audio.
-    // Now pause EVERY other player, flagged or not. Pausing an already-paused player
-    // is a harmless no-op. `except` may be a card, or any element inside it (video /
-    // iframe / facade) — that card's player is the one that keeps playing.
-    var exceptCard = null, exceptMedia = null;
-    try{
-      if(except){
-        if(except.tagName==='VIDEO' || except.tagName==='IFRAME') exceptMedia = except;
-        if(except.closest) exceptCard = except.closest('.zed-video-card') || except.closest('.zed-dl-card') || null;
-        if(except.classList && (except.classList.contains('zed-video-card') || except.classList.contains('zed-dl-card'))) exceptCard = except;
-      }
-    }catch(e){}
-    try{
-      document.querySelectorAll('.zed-video-card').forEach(function(c){
-        if(exceptCard && c === exceptCard) return;
-        var ifr = c.querySelector('iframe');
-        var vid = c.querySelector('video');
-        if(ifr) ytCmd(ifr, 'pauseVideo');
-        if(vid && !vid.paused) { try{ vid.pause(); }catch(e){} }
-        setPlayBtn(c, false);
-      });
-    }catch(e){}
-    try{
-      // Players that live outside .zed-video-card (Unlocked view .zed-dl-card, React cards
-      // not yet tagged) — pause them too, unless they belong to the except card.
-      document.querySelectorAll('video').forEach(function(v){
-        if(exceptMedia && v === exceptMedia) return;
-        if(exceptCard && exceptCard.contains && exceptCard.contains(v)) return;
-        if(!v.paused){ try{ v.pause(); }catch(e){} }
-      });
-      document.querySelectorAll('iframe[src*="youtube"], iframe[src*="youtu.be"], iframe[src*="youtube-nocookie"]').forEach(function(f){
-        if(exceptMedia && f === exceptMedia) return;
-        if(exceptCard && exceptCard.contains && exceptCard.contains(f)) return;
-        ytCmd(f, 'pauseVideo');
-      });
-    }catch(e){}
+  function pauseOtherCards(currentCard){
+    document.querySelectorAll('.zed-video-card').forEach(function(c){
+      if(c === currentCard) return;
+      if(c.dataset.zedPlaying !== '1') return;
+      var ifr = c.querySelector('iframe');
+      var vid = c.querySelector('video');
+      if(ifr) ytCmd(ifr, 'pauseVideo');
+      if(vid && !vid.paused) { try{ vid.pause(); }catch(e){} }
+      setPlayBtn(c, false);
+    });
   }
-  // Expose for any other script that starts playback.
-  window.zedPauseOthers = pauseOtherCards;
   function ensureIframeHasApi(iframe){
     try{
       var src = iframe.getAttribute('src') || '';
@@ -10790,44 +10789,6 @@ header *{ transition:none!important; animation:none!important; }
     var v = e.target; if(v.tagName!=='VIDEO') return;
     var card = v.closest('.zed-video-card'); if(card) setPlayBtn(card, false);
   }, true);
-  // ---- ONE VIDEO AT A TIME — hooks for play paths that bypass zedTogglePlay ----
-  // 1) Tapping a thumbnail facade (.yt-lite) loads an iframe with autoplay=1 directly,
-  //    without going through zedTogglePlay. Capture-phase (runs BEFORE the facade's own
-  //    click handler): pause others first. Locked cards are skipped — tapping one
-  //    unlocks it, it does not play, so it must not stop the video already playing.
-  document.addEventListener('click', function(e){
-    try{
-      var lite = e.target && e.target.closest ? e.target.closest('.yt-lite') : null;
-      if(!lite) return;
-      if(lite.classList.contains('yt-loaded')) return; // already loaded: YouTube controls own it, message hook (3) covers it
-      var _card = lite.closest ? (lite.closest('.zed-video-card') || lite.closest('.zed-dl-card')) : null;
-      if(_card && _card.dataset && _card.dataset.zedLocked==='1') return;
-      pauseOtherCards(lite);
-    }catch(err){}
-  }, true);
-  // 2) Native <video> controls / video.play() bypass zedTogglePlay too. The 'play' event
-  //    fires as the video starts — pause everything else, never this one.
-  document.addEventListener('play', function(e){
-    try{
-      var v = e.target; if(!v || v.tagName!=='VIDEO') return;
-      pauseOtherCards(v);
-    }catch(err){}
-  }, true);
-  // 3) YouTube's OWN Play button inside an already-loaded iframe: no click ever reaches
-  //    us (cross-origin iframe). The playerState message is the only signal — when any
-  //    player reports playing (state 1), pause all others.
-  window.addEventListener('message', function(ev){
-    try{
-      var d = ev.data;
-      if(typeof d === 'string'){ try{ d = JSON.parse(d); }catch(err2){ return; } }
-      if(!d || d.event !== 'infoDelivery' || !d.info) return;
-      if(d.info.playerState !== 1) return; // 1 = playing (2 = paused, 0 = ended: ignore)
-      var iframes = document.querySelectorAll('iframe');
-      for(var i=0;i<iframes.length;i++){
-        if(iframes[i].contentWindow === ev.source){ pauseOtherCards(iframes[i]); break; }
-      }
-    }catch(err){}
-  });
   // ---- EXPAND: after Play ----
   window.zedToggleExpand = function(card){
     var wrap = card.querySelector('.yt-lite') || card.querySelector('.aspect-video') || card.querySelector('iframe')?.parentElement || card.querySelector('video')?.parentElement || card;
@@ -11999,7 +11960,7 @@ window._zedV15Filter = 'search';
         if((!ex.video_url || ex.video_url==='about:blank') && info.video_url) ex.video_url=info.video_url;
         if(!ex.video_type && info.video_type) ex.video_type=info.video_type;
         if(!ex.thumbnail_url && info.thumbnail_url) ex.thumbnail_url=info.thumbnail_url;
-        if((!ex.ytId || !zedValidYtId(ex.ytId)) && zedValidYtId(info.ytId)) ex.ytId=info.ytId;
+        if(!ex.ytId && info.ytId) ex.ytId=info.ytId;
         if(!ex.origSrc && info.origSrc) ex.origSrc=info.origSrc;
       } else {
         list.push({id:info.id,title:info.title||'Video',subject:info.subject||'',video_url:info.video_url||'',video_type:info.video_type||'mp4',thumbnail_url:info.thumbnail_url||'',ytId:info.ytId||'',origSrc:info.origSrc||'',savedAt:Date.now()});
@@ -12031,16 +11992,12 @@ window._zedV15Filter = 'search';
   // Fix: count = UNION of (meta + live grid unlocked cards), deduped by same-video rule.
   // Two videos are the SAME only if they share ytId, or share URL, or (neither has a
   // distinguishing URL/ytId AND they share title+subject). Different URLs never merge.
-  // A real YouTube ID is 11 chars of letters/digits/_/-. Anything else stored as ytId
-  // (e.g. "https://www" from the old extractId fallback) is bogus — treat as missing.
-  function zedValidYtId(v){ try{ return /^[A-Za-z0-9_-]{6,}$/.test(String(v||'').trim()); }catch(e){ return false; } }
   function zedSameVideo(a, b){
     try{
       if(!a || !b) return false;
       if(a.id && b.id && a.id===b.id) return true;
-      var aYt=zedValidYtId(a.ytId) ? String(a.ytId).trim() : '';
-      var bYt=zedValidYtId(b.ytId) ? String(b.ytId).trim() : '';
-      // BOTH have a VALID ytId: ytId is decisive. Different ytIds = different videos.
+      var aYt=String(a.ytId||'').trim(), bYt=String(b.ytId||'').trim();
+      // BOTH have ytId: ytId is decisive. Different ytIds = different videos.
       if(aYt && bYt) return aYt===bYt;
       // FIX 29 Nov 2026 — DOUBLING BUG: old code did `if(aYt || bYt) return false` here.
       // A meta entry saved WITHOUT ytId (saved while the card was locked/blanked, so
@@ -12054,19 +12011,7 @@ window._zedV15Filter = 'search';
         // Same YouTube video via different embed hosts (youtube.com vs youtube-nocookie.com):
         // one side's URL contains the other side's ytId.
         if((aYt && bUrl.indexOf(aYt)!==-1) || (bYt && aUrl.indexOf(bYt)!==-1)) return true;
-        // DOUBLING BUG (fixed 29 Nov 2026): old code did `return false` here, so the SAME
-        // video never merged when its URL changed form between saves — signed MP4 URLs
-        // re-issued with a new token, embed vs watch URLs, nocookie vs youtube host.
-        // Same video -> 2 meta entries -> pill/view showed 4 for 2 unlocks.
-        // Same storage path ignoring the query token = same video (signed-URL rotation).
-        try{
-          var aPath=String(aUrl).split('?')[0].split('#')[0];
-          var bPath=String(bUrl).split('?')[0].split('#')[0];
-          if(aPath && aPath===bPath) return true;
-        }catch(e){}
-        // Otherwise fall through to the title+subject check below. URLs are weak
-        // identity (many forms for one video); ytId above is the only strong veto,
-        // and it already returned when BOTH sides had a valid, different ytId.
+        return false;
       }
       var aT=String(a.title||'').trim().toLowerCase(), bT=String(b.title||'').trim().toLowerCase();
       var junk=['video','unlocked video','video lesson','this video',''];
@@ -12310,10 +12255,6 @@ window._zedV15Filter = 'search';
     if(card.dataset.zedVideoUrl && card.dataset.zedVideoUrl!=='about:blank') rawUrl=card.dataset.zedVideoUrl;
     if(card.dataset.zedVideoType) type=card.dataset.zedVideoType;
     if(ytId) type='youtube';
-    // DOUBLING BUG (fixed 29 Nov 2026): a bogus ytId stored earlier ("https://www" from
-    // the old extractId fallback) must be discarded BEFORE the stable ID / thumbnail
-    // are built from it, or this card looks like a different video from its own unlock.
-    try{ if(ytId && !/^[A-Za-z0-9_-]{6,}$/.test(ytId)){ ytId=''; type=(card.dataset.zedVideoType||'mp4'); } }catch(e){}
     var thumb=''; if(ytId) thumb='https://i.ytimg.com/vi/'+ytId+'/hqdefault.jpg';
     else if(card.dataset.zedThumb) thumb=card.dataset.zedThumb; // V3: YouTube thumb wins; stale zedThumb (placeholder) must not hide it
     // Stable ID
@@ -12910,11 +12851,7 @@ window._zedV15Filter = 'search';
         }
         items.push(it);
       }
-      meta.forEach(function(m){ _zedPush({id:m.id,title:m.title,subject:m.subject,video_type:m.video_type,thumbnail_url:m.thumbnail_url,video_url:m.video_url,ytId:(zedValidYtId(m.ytId) ? m.ytId : '')}); });
-      // HEAL (29 Nov 2026): if dedupe collapsed doubled entries (same video saved twice
-      // with different URL forms / a bogus ytId), write the collapsed list back so the
-      // doubling does not come back on the next load. Items carry the merged fields.
-      try{ if(items.length>0 && items.length<meta.length){ saveUnlockedMeta(items.map(function(it){ return {id:it.id,title:it.title,subject:it.subject,video_type:it.video_type,thumbnail_url:it.thumbnail_url,video_url:it.video_url,ytId:it.ytId||'',savedAt:Date.now()}; })); } }catch(e){}
+      meta.forEach(function(m){ _zedPush({id:m.id,title:m.title,subject:m.subject,video_type:m.video_type,thumbnail_url:m.thumbnail_url,video_url:m.video_url,ytId:m.ytId||''}); });
       // V6: No default videos injected here. Unlocked view = only real unlocks from getUnlockedMeta().
       // No placeholder cards: an id with no meta has no title/thumbnail/URL, so it
       // cannot be played. The unlock itself stays; repairUnlockMetaFromGrid() fills in
@@ -19040,105 +18977,6 @@ body.zed-is-guest #zed-chat-unread-badge, body.zed-is-guest #zed-tab-requests-co
 </script>
 <!-- ===== END ZED FIX V5 ===== -->
 
-
-<style>
-/* FIX 29 Nov 2026 — password eye: centred in the INPUT, far right (last rule wins). */
-.zed-pw-eye, .zed-eye-btn{
-  position: absolute !important; right: 10px !important; top: 0 !important; bottom: 0 !important;
-  height: 100% !important; transform: none !important; display: flex !important;
-  align-items: center !important; justify-content: center !important;
-  margin: 0 !important; padding: 0 4px !important; background: none !important;
-  border: none !important; line-height: 1 !important; z-index: 5 !important;
-}
-.zed-pw-wrap-rel{ position: relative !important; width: 100% !important; display: block !important; }
-.zed-pw-wrap-rel input{ padding-right: 42px !important; }
-</style>
-<script>
-// FIX 29 Nov 2026 — PASSWORD EYE PLACEMENT.
-// Root cause: login/signup markup is <div><label>Password</label><input></div>. The old eye
-// code made THAT div relative and put the eye at top:50% of it, so the eye sat halfway
-// through label+input — up high, on the label / top edge of the input — instead of centred
-// in the input at the far right. This fixer re-wraps any misplaced eye so it anchors to
-// the INPUT ALONE (input-only wrapper), and normalises the eye style. Runs repeatedly so
-// React re-renders that restore the old structure get corrected within a second.
-(function(){
-  function isPwInput(inp){
-    try{
-      if(!inp || inp.type==='hidden') return false;
-      if(inp.closest && inp.closest('#zed-ai-panel')) return false; // AI panel eyes are removed elsewhere
-      if(inp.type==='password') return true;
-      if(inp.dataset && (inp.dataset.zedEye || inp.dataset.zedEyeBound)) return true;
-      var ph = inp.placeholder || '';
-      return ph.indexOf('••••')!==-1 || ph==='Create' || ph==='Confirm';
-    }catch(e){ return false; }
-  }
-  function styleEye(eye){
-    try{
-      var s = eye.style;
-      s.setProperty('position','absolute','important');
-      s.setProperty('right','10px','important');
-      s.setProperty('top','0','important');
-      s.setProperty('bottom','0','important');
-      s.setProperty('height','100%','important');
-      s.setProperty('transform','none','important');
-      s.setProperty('display','flex','important');
-      s.setProperty('align-items','center','important');
-      s.setProperty('justify-content','center','important');
-      s.setProperty('margin','0','important');
-      s.setProperty('padding','0 4px','important');
-      s.setProperty('background','none','important');
-      s.setProperty('border','none','important');
-      s.setProperty('line-height','1','important');
-      s.setProperty('z-index','5','important');
-    }catch(e){}
-  }
-  function fixOne(inp){
-    try{
-      var p = inp.parentNode; if(!p) return;
-      var eye = p.querySelector(':scope > .zed-pw-eye, :scope > .zed-eye-btn');
-      if(!eye) return; // no eye yet — creation scripts add it, fixer corrects it next pass
-      // Count non-input/eye children in the eye's parent: a <label> (or anything else)
-      // means the eye is anchored to label+input — misplaced, re-wrap input+eye alone.
-      var extra = false;
-      for(var i=0;i<p.children.length;i++){ var ch=p.children[i]; if(ch!==inp && ch!==eye){ extra=true; break; } }
-      if(!extra){
-        // Parent already holds only input+eye — just make it relative + normalise eye.
-        try{ p.style.setProperty('position','relative','important'); }catch(e){}
-        styleEye(eye);
-        try{ inp.style.setProperty('padding-right','42px','important'); }catch(e){}
-        return;
-      }
-      // Re-wrap: wrapper goes where the input was, input+eye move into it, label stays.
-      var wrap = document.createElement('div');
-      wrap.className = 'zed-pw-wrap-rel';
-      wrap.style.setProperty('position','relative','important');
-      wrap.style.setProperty('width','100%','important');
-      wrap.style.setProperty('display','block','important');
-      try{
-        var mt = window.getComputedStyle ? window.getComputedStyle(inp).marginTop : '';
-        if(mt && mt!=='0px'){ wrap.style.setProperty('margin-top', mt, 'important'); inp.style.setProperty('margin-top','0px','important'); }
-      }catch(e){}
-      p.insertBefore(wrap, inp);
-      wrap.appendChild(inp);
-      wrap.appendChild(eye);
-      styleEye(eye);
-      try{ inp.style.setProperty('padding-right','42px','important'); }catch(e){}
-    }catch(e){}
-  }
-  function fixAll(){
-    try{
-      document.querySelectorAll('input').forEach(function(inp){ if(isPwInput(inp)) fixOne(inp); });
-    }catch(e){}
-  }
-  try{ setInterval(fixAll, 900); }catch(e){}
-  try{ setTimeout(fixAll, 500); setTimeout(fixAll, 1500); setTimeout(fixAll, 3000); }catch(e){}
-  try{
-    var _t = null;
-    new MutationObserver(function(){ if(_t) return; _t = setTimeout(function(){ _t = null; fixAll(); }, 300); })
-      .observe(document.body, {childList:true, subtree:true});
-  }catch(e){}
-})();
-</script>
 </body>
 
 
