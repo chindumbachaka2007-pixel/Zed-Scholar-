@@ -11983,13 +11983,12 @@ window._zedV15Filter = 'search';
     }catch(e){}
   }
   function getUnlockedCount(){
-    // UNION: meta + live grid unlocked cards, deduped by same-video. So the pill
+    // V6: NO defaults. UNION: meta + live grid unlocked cards, deduped by same-video. So the pill
     // can never say 2 while 4 unlocked cards are on screen, and grid-only unlocks
     // (old versions, other device) heal into the count instead of vanishing.
     try{
       var all=[];
       try{ var ms=getUnlockedMeta()||[]; for(var i=0;i<ms.length;i++) all.push(ms[i]); }catch(e){}
-      try{ var _defs=zedGetDefaultVideos()||[]; for(var _di=0;_di<_defs.length;_di++) all.push(_defs[_di]); }catch(e){}
       try{
         var cards=findVideoCards();
         for(var j=0;j<cards.length;j++){
@@ -12198,16 +12197,13 @@ window._zedV15Filter = 'search';
     out.forEach(function(x){ if(!seen[x]){ seen[x]=1; res.push(x); } });
     return res;
   }
-  // ===== 4 DEFAULT VIDEOS + THUMBNAILS (fix) =====
+  // ===== THUMBNAILS (fix) =====
   // Why some cards showed NO thumbnail:
   // 1) Admin saved some YouTube links as "mp4" because Ad() only matched watch/youtu.be/embed
   //    (not Shorts, nocookie, m.youtube, live). React then rendered a bare <video> with a
   //    YouTube URL as src -> broken/black. Those are now swapped for a real YouTube facade.
   // 2) True MP4 uploads have thumbnail_url "" in the DB and React renders a bare <video> with
   //    NO poster -> black. Those now get a poster: DB thumbnail if set, else a subject tile.
-  // 3) Defaults were cached after the FIRST scan, even when only 3 cards had loaded -> the
-  //    pill said "3 unlocked". A partial cache is never trusted now; missing subjects are
-  //    filled straight from the DB.
   function zedSubjectCategory(subject, title){
     try{
       var s=String(subject||'').toLowerCase();
@@ -12227,99 +12223,6 @@ window._zedV15Filter = 'search';
       if(has(t,['study','revision','exam'])) return 'study';
       return '';
     }catch(e){ return ''; }
-  }
-  var _zedDefaultVideosCache=null;
-  var _zedDefaultVideosDBFetched=false;
-  function zedGetDefaultVideos(){
-    try{
-      // V3 29 Nov 2026: EXACTLY 4 default unlocked videos = FIRST 4 videos in the Videos grid
-      // (newest first, the same order React shows). NOT one-per-subject.
-      // Old logic picked 1 per subject (5 categories) and cached a partial list after the
-      // first scan -> pill said 2 while more videos existed. Grid is truth now; cache is
-      // only a fallback when the grid is empty (offline / not yet loaded).
-      var fromGrid=[];
-      try{
-        var cards=findVideoCards();
-        for(var i=0;i<cards.length && fromGrid.length<4;i++){
-          try{
-            var inf=extractInfo(cards[i]);
-            if(!inf || (!inf.id && !inf.ytId && !inf.video_url)) continue;
-            var dup=false;
-            for(var d=0; d<fromGrid.length; d++){ if(zedSameVideo(fromGrid[d], inf)){ dup=true; break; } }
-            if(!dup) fromGrid.push({id:inf.id,title:inf.title,subject:inf.subject,video_url:inf.video_url,video_type:inf.video_type,thumbnail_url:inf.thumbnail_url,ytId:inf.ytId||''});
-          }catch(e){}
-        }
-      }catch(e){}
-      if(fromGrid.length>=4){
-        _zedDefaultVideosCache=fromGrid;
-        try{ localStorage.setItem('zed_default_videos_v1', JSON.stringify(fromGrid)); }catch(e){}
-        return fromGrid;
-      }
-      // Grid has <4 (still loading / filtered) - cache is valid ONLY if it holds exactly 4.
-      try{
-        var cached=null;
-        try{ cached=JSON.parse(localStorage.getItem('zed_default_videos_v1')||'null'); }catch(e){ cached=null; }
-        if(Array.isArray(cached) && cached.length===4 && cached.every(function(c){ return c && c.id; })){
-          if(fromGrid.length===0){ _zedDefaultVideosCache=cached; return cached; }
-          var merged=fromGrid.slice();
-          for(var ci=0; ci<cached.length && merged.length<4; ci++){
-            var cc=cached[ci]; var dup2=false;
-            for(var dj=0; dj<merged.length; dj++){ if(zedSameVideo(merged[dj], cc)){ dup2=true; break; } }
-            if(!dup2) merged.push(cc);
-          }
-          if(merged.length===4){ _zedDefaultVideosCache=merged; return merged; }
-        }
-      }catch(e){}
-      if(fromGrid.length>0){
-        _zedDefaultVideosCache=fromGrid;
-        zedFetchDefaultVideosFromDB();
-        return fromGrid;
-      }
-      try{
-        var c2=null; try{ c2=JSON.parse(localStorage.getItem('zed_default_videos_v1')||'null'); }catch(e){ c2=null; }
-        if(Array.isArray(c2) && c2.length>0){ _zedDefaultVideosCache=c2; zedFetchDefaultVideosFromDB(); return c2; }
-      }catch(e){}
-      zedFetchDefaultVideosFromDB();
-      return _zedDefaultVideosCache||[];
-    }catch(e){ return _zedDefaultVideosCache||[]; }
-  }
-  function zedFetchDefaultVideosFromDB(){
-    try{
-      if(_zedDefaultVideosDBFetched) return;
-      _zedDefaultVideosDBFetched=true;
-      fetch(SUPA_URL+'/rest/v1/videos?select=id,subject,title,video_url,video_type,thumbnail_url&order=created_at.desc&limit=5000', {headers: supaHeaders()})
-        .then(function(r){ return r.json(); })
-        .then(function(rows){
-          try{
-            // V3: FIRST 4 rows in DB order (newest first) = same order as the grid. No categories.
-            var picked=[];
-            (rows||[]).forEach(function(row){
-              if(picked.length>=4) return;
-              var cand={id:row.id,title:row.title,subject:row.subject,video_url:row.video_url,video_type:row.video_type,thumbnail_url:row.thumbnail_url||'',ytId:getYouTubeId(row.video_url||'')};
-              var dup=false; for(var i=0;i<picked.length;i++){ if(zedSameVideo(picked[i], cand)){ dup=true; break; } }
-              if(!dup) picked.push(cand);
-            });
-            if(picked.length>0){
-              _zedDefaultVideosCache=picked;
-              try{ localStorage.setItem('zed_default_videos_v1', JSON.stringify(picked)); }catch(e){}
-              lastProcess=0; processVideos();
-            }
-          }catch(e){}
-        })
-        .catch(function(){});
-    }catch(e){}
-  }
-  function zedIsDefaultVideo(info){
-    try{
-      if(!info) return false;
-      var defs=zedGetDefaultVideos();
-      for(var i=0;i<defs.length;i++){
-        if(zedSameVideo(defs[i], info)) return true;
-        var cands=getCandidateIds(info);
-        if(defs[i].id && cands.indexOf(defs[i].id)!==-1) return true;
-      }
-      return false;
-    }catch(e){ return false; }
   }
   function zedSubjectPlaceholder(subject){
     try{
@@ -12433,7 +12336,7 @@ window._zedV15Filter = 'search';
   }
 
   function isUnlockedInfo(info){
-    if(zedIsDefaultVideo(info)) return true;
+    // V6 29 Nov 2026: NO default unlocked videos. Unlocked = only videos the user actually unlocked for 25 coins.
     var list=getUnlocked();
     var cands=getCandidateIds(info);
     for(var i=0;i<cands.length;i++){ if(list.indexOf(cands[i])!==-1) return true; }
@@ -12840,8 +12743,7 @@ window._zedV15Filter = 'search';
         items.push(it);
       }
       meta.forEach(function(m){ _zedPush({id:m.id,title:m.title,subject:m.subject,video_type:m.video_type,thumbnail_url:m.thumbnail_url,video_url:m.video_url,ytId:m.ytId||''}); });
-      // 4 DEFAULT VIDEOS: always in the unlocked view, for everyone (Guest or logged in)
-      try{ (zedGetDefaultVideos()||[]).forEach(function(d){ _zedPush({id:d.id,title:d.title,subject:d.subject,video_type:d.video_type,thumbnail_url:d.thumbnail_url,video_url:d.video_url,ytId:d.ytId||''}); }); }catch(e){}
+      // V6: No default videos injected here. Unlocked view = only real unlocks from getUnlockedMeta().
       // No placeholder cards: an id with no meta has no title/thumbnail/URL, so it
       // cannot be played. The unlock itself stays; repairUnlockMetaFromGrid() fills in
       // its meta (title/URL) once the grid loads.
@@ -18517,7 +18419,7 @@ body.zed-is-guest #zed-chat-unread-badge, body.zed-is-guest #zed-tab-requests-co
 </script>
 <style id="zed-fix-v3-2026-11-29">
 
-/* ===== ZED FIX V3 29 Nov 2026 - 4 defaults + thumbnails on EVERY video ===== */
+/* ===== ZED FIX V3 29 Nov 2026 - thumbnails on EVERY video (defaults removed in V6) ===== */
 /* Thumbnail layer sits ON TOP of the black <video>, so a blanked / broken video still shows a thumb. Clicks pass through (pointer-events:none) - Play / video controls still work. */
 .zed-thumb-layer{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important;display:block!important;z-index:1!important;pointer-events:none!important;background:#0F2547!important}
 .zed-video-card .aspect-video{position:relative!important}
@@ -18532,14 +18434,11 @@ body.zed-is-guest #zed-chat-unread-badge, body.zed-is-guest #zed-tab-requests-co
   if(window.__zedFixV3) return;
   window.__zedFixV3 = true;
 
-  // --- V3 migration: drop the OLD defaults cache (1-per-subject / partial 2-item cache). ---
-  // New logic rebuilds it from the grid/DB as FIRST 4. Run once, so we never keep a stale 5-item list.
-  try{
-    if(!localStorage.getItem('zed_v3_defaults_migrated')){
-      try{ localStorage.removeItem('zed_default_videos_v1'); }catch(e){}
-      try{ localStorage.setItem('zed_v3_defaults_migrated','1'); }catch(e){}
-    }
-  }catch(e){}
+  // --- V6 29 Nov 2026: defaults feature REMOVED. Clear any stale defaults cache ---
+  // from older builds so a phone that had the old 4-default logic never shows
+  // phantom unlocked videos again. No fetch, no rebuild, no re-render.
+  try{ localStorage.removeItem('zed_default_videos_v1'); }catch(e){}
+  try{ localStorage.removeItem('zed_v3_defaults_migrated'); }catch(e){}
 
   function ytIdFromUrl(url){
     try{
