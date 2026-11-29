@@ -4362,9 +4362,17 @@ console.log('[ZED] Welcome popup + fast login active');
       try{ var _pb = inp.parentNode; if(_pb && _pb.querySelector('.zed-pw-eye, .zed-eye-btn')) return; }catch(e){}
       inp.dataset.zedEye = '1';
       inp.dataset.zedEyeBound = '1';
-      // Wrap in relative div if not already
+      // Wrap the INPUT ALONE in a relative div. The parent also holds the label,
+      // so centring the eye on the parent put it on the input's top edge.
       var parent = inp.parentNode;
-      if(parent) parent.style.position = 'relative';
+      if(parent && !parent.classList.contains('zed-pw-wrap-rel')){
+        var wrap = document.createElement('div');
+        wrap.className = 'zed-pw-wrap-rel';
+        wrap.style.position = 'relative';
+        parent.insertBefore(wrap, inp);
+        wrap.appendChild(inp);
+        parent = wrap;
+      }
       inp.style.paddingRight = '42px';
       var eye = document.createElement('button');
       eye.type = 'button';
