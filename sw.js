@@ -1,5 +1,5 @@
 
-/* ZED Scholar - FCM for closed-app pushes (v32) */
+/* ZED Scholar - FCM for closed-app pushes (v2) */
 try {
   importScripts('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js');
   importScripts('https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js');
@@ -38,12 +38,12 @@ try {
   }
 } catch (e) { /* FCM not available - normal push handler below still works */ }
 
-/* ZED Scholar - sw.js v32
+/* ZED Scholar - sw.js v2
  * Service Worker for ZED Scholar PWA.
  * Deploy this file NEXT TO ZED-SCHOLAR-fixed.html on Cloudflare Pages,
  * at the site root, so ./sw.js resolves. The HTML registers ./sw.js?v=28.
  *
- * What v27 does for this update:
+ * What v2 does for this update:
  * - Chat relay + notifications: when the page is hidden, the page calls
  *   reg.showNotification(). This worker handles notificationclick so tapping
  *   a notification focuses / opens the app instead of doing nothing.
@@ -57,7 +57,7 @@ try {
  *   for navigations. Supabase / Gemini API calls are NEVER cached.
  */
 
-var CACHE_NAME = 'zed-scholar-v1';
+var CACHE_NAME = 'zed-scholar-v2';
 var CORE_ASSETS = [
   './',
   './index.html',
