@@ -57,7 +57,7 @@ try {
  *   for navigations. Supabase / Gemini API calls are NEVER cached.
  */
 
-var CACHE_NAME = 'zed-scholar-v32';
+var CACHE_NAME = 'zed-scholar-v1';
 var CORE_ASSETS = [
   './',
   './index.html',
