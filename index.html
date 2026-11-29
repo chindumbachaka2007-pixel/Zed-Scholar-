@@ -2052,7 +2052,7 @@ body.zed-light #zed-settings-btn{ background:#fff !important; color:#111 !import
 .zed-settings-btn-red{width:100% !important;height:44px !important;background:#ff4444 !important;color:#fff !important;border:none !important;border-radius:10px !important;font-weight:800 !important;font-size:13px !important;letter-spacing:.08em !important;cursor:pointer !important;margin-top:16px !important;}
 .zed-settings-close{float:right !important;background:none !important;border:none !important;color:#fff !important;font-size:22px !important;cursor:pointer !important;}
 .zed-pw-wrap{position:relative !important;}
-.zed-eye-btn{position:absolute !important;right:10px !important;top:50% !important;transform:translateY(-50%) !important;background:none !important;border:none !important;font-size:18px !important;cursor:pointer !important;z-index:10 !important;}
+.zed-eye-btn{position:absolute !important;right:10px !important;top:0 !important;bottom:0 !important;height:100% !important;transform:none !important;display:flex !important;align-items:center !important;justify-content:center !important;margin:0 !important;padding:0 4px !important;background:none !important;border:none !important;font-size:18px !important;cursor:pointer !important;z-index:10 !important;}
 </style>
 
 <style>
@@ -2220,10 +2220,19 @@ input[placeholder="Search school..."] + div button:last-child{ border-bottom: no
 input[placeholder="Search school..."] + div.zed-school-hidden{ display: none !important; }
 /* Password eye button - signup + login */
 .zed-pw-eye{
+  /* FIX 29 Nov 2026 — eye centres in its wrapper's height. Wrapper is now the INPUT
+     alone (see fixer below), so this = centred in the input, far right. */
   position: absolute !important;
   right: 10px !important;
-  top: 50% !important;
-  transform: translateY(-50%) !important;
+  top: 0 !important;
+  bottom: 0 !important;
+  height: 100% !important;
+  transform: none !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  margin: 0 !important;
+  padding: 0 4px !important;
   background: none !important;
   border: none !important;
   font-size: 18px !important;
@@ -4362,9 +4371,22 @@ console.log('[ZED] Welcome popup + fast login active');
       try{ var _pb = inp.parentNode; if(_pb && _pb.querySelector('.zed-pw-eye, .zed-eye-btn')) return; }catch(e){}
       inp.dataset.zedEye = '1';
       inp.dataset.zedEyeBound = '1';
-      // Wrap in relative div if not already
+      // FIX 29 Nov 2026 — wrap the INPUT ALONE in a relative wrapper. Old code made the
+      // whole label+input div relative, so top:50% centred the eye in label+input (too high,
+      // sitting on the label / top edge of the input). Input-only wrapper = eye centred in input.
       var parent = inp.parentNode;
-      if(parent) parent.style.position = 'relative';
+      var wrap0 = null;
+      if(parent && parent.classList && (parent.classList.contains('zed-pw-wrap-rel') || parent.classList.contains('zed-pw-wrap')) && parent.querySelectorAll('input').length===1){
+        wrap0 = parent;
+      } else if(parent){
+        wrap0 = document.createElement('div');
+        wrap0.className = 'zed-pw-wrap-rel';
+        wrap0.style.cssText = 'position:relative !important;width:100%;display:block;';
+        try{ var _mt0 = window.getComputedStyle ? window.getComputedStyle(inp).marginTop : ''; if(_mt0 && _mt0!=='0px'){ wrap0.style.marginTop = _mt0; inp.style.marginTop = '0px'; } }catch(e){}
+        parent.insertBefore(wrap0, inp);
+        wrap0.appendChild(inp);
+      }
+      parent = wrap0 || parent;
       inp.style.paddingRight = '42px';
       var eye = document.createElement('button');
       eye.type = 'button';
@@ -4539,6 +4561,19 @@ console.log('[ZED] Welcome popup + fast login active');
   }
   function addEyeTo(input, btnParent){
     if(!input) return;
+    // FIX 29 Nov 2026 — same as addEyeButtons: eye must anchor to the input alone.
+    // Settings already uses an input-only .zed-pw-wrap — keep it, do not re-wrap.
+    var _par0 = input.parentNode;
+    if(_par0 && _par0.classList && (_par0.classList.contains('zed-pw-wrap-rel') || _par0.classList.contains('zed-pw-wrap')) && _par0.querySelectorAll('input').length===1){
+      // already correct wrapper — fall through, eye goes into it below
+    } else if(_par0){
+      var _w0 = document.createElement('div');
+      _w0.className = 'zed-pw-wrap-rel';
+      _w0.style.cssText = 'position:relative !important;width:100%;display:block;';
+      try{ var _mt00 = window.getComputedStyle ? window.getComputedStyle(input).marginTop : ''; if(_mt00 && _mt00!=='0px'){ _w0.style.marginTop = _mt00; input.style.marginTop = '0px'; } }catch(e){}
+      _par0.insertBefore(_w0, input);
+      _w0.appendChild(input);
+    }
     input.style.paddingRight = '42px';
     var eye = document.createElement('button');
     eye.type = 'button'; eye.className = 'zed-eye-btn'; eye.textContent = '👁️';
@@ -10600,17 +10635,50 @@ header *{ transition:none!important; animation:none!important; }
     if(btn) btn.textContent = playing ? '⏸ Pause' : '▶ Play';
     card.dataset.zedPlaying = playing ? '1' : '0';
   }
-  function pauseOtherCards(currentCard){
-    document.querySelectorAll('.zed-video-card').forEach(function(c){
-      if(c === currentCard) return;
-      if(c.dataset.zedPlaying !== '1') return;
-      var ifr = c.querySelector('iframe');
-      var vid = c.querySelector('video');
-      if(ifr) ytCmd(ifr, 'pauseVideo');
-      if(vid && !vid.paused) { try{ vid.pause(); }catch(e){} }
-      setPlayBtn(c, false);
-    });
+  function pauseOtherCards(except){
+    // FIX 29 Nov 2026 — ONE VIDEO AT A TIME.
+    // Old code only paused cards flagged zedPlaying==='1'. A video started by tapping its
+    // thumbnail (yt-lite facade loads autoplay=1 directly, never sets the flag) or by
+    // YouTube's OWN Play button inside the iframe (flag only updates if API messages
+    // arrive) was skipped here, so it kept playing under the new video — mixed audio.
+    // Now pause EVERY other player, flagged or not. Pausing an already-paused player
+    // is a harmless no-op. `except` may be a card, or any element inside it (video /
+    // iframe / facade) — that card's player is the one that keeps playing.
+    var exceptCard = null, exceptMedia = null;
+    try{
+      if(except){
+        if(except.tagName==='VIDEO' || except.tagName==='IFRAME') exceptMedia = except;
+        if(except.closest) exceptCard = except.closest('.zed-video-card') || except.closest('.zed-dl-card') || null;
+        if(except.classList && (except.classList.contains('zed-video-card') || except.classList.contains('zed-dl-card'))) exceptCard = except;
+      }
+    }catch(e){}
+    try{
+      document.querySelectorAll('.zed-video-card').forEach(function(c){
+        if(exceptCard && c === exceptCard) return;
+        var ifr = c.querySelector('iframe');
+        var vid = c.querySelector('video');
+        if(ifr) ytCmd(ifr, 'pauseVideo');
+        if(vid && !vid.paused) { try{ vid.pause(); }catch(e){} }
+        setPlayBtn(c, false);
+      });
+    }catch(e){}
+    try{
+      // Players that live outside .zed-video-card (Unlocked view .zed-dl-card, React cards
+      // not yet tagged) — pause them too, unless they belong to the except card.
+      document.querySelectorAll('video').forEach(function(v){
+        if(exceptMedia && v === exceptMedia) return;
+        if(exceptCard && exceptCard.contains && exceptCard.contains(v)) return;
+        if(!v.paused){ try{ v.pause(); }catch(e){} }
+      });
+      document.querySelectorAll('iframe[src*="youtube"], iframe[src*="youtu.be"], iframe[src*="youtube-nocookie"]').forEach(function(f){
+        if(exceptMedia && f === exceptMedia) return;
+        if(exceptCard && exceptCard.contains && exceptCard.contains(f)) return;
+        ytCmd(f, 'pauseVideo');
+      });
+    }catch(e){}
   }
+  // Expose for any other script that starts playback.
+  window.zedPauseOthers = pauseOtherCards;
   function ensureIframeHasApi(iframe){
     try{
       var src = iframe.getAttribute('src') || '';
@@ -10717,6 +10785,44 @@ header *{ transition:none!important; animation:none!important; }
     var v = e.target; if(v.tagName!=='VIDEO') return;
     var card = v.closest('.zed-video-card'); if(card) setPlayBtn(card, false);
   }, true);
+  // ---- ONE VIDEO AT A TIME — hooks for play paths that bypass zedTogglePlay ----
+  // 1) Tapping a thumbnail facade (.yt-lite) loads an iframe with autoplay=1 directly,
+  //    without going through zedTogglePlay. Capture-phase (runs BEFORE the facade's own
+  //    click handler): pause others first. Locked cards are skipped — tapping one
+  //    unlocks it, it does not play, so it must not stop the video already playing.
+  document.addEventListener('click', function(e){
+    try{
+      var lite = e.target && e.target.closest ? e.target.closest('.yt-lite') : null;
+      if(!lite) return;
+      if(lite.classList.contains('yt-loaded')) return; // already loaded: YouTube controls own it, message hook (3) covers it
+      var _card = lite.closest ? (lite.closest('.zed-video-card') || lite.closest('.zed-dl-card')) : null;
+      if(_card && _card.dataset && _card.dataset.zedLocked==='1') return;
+      pauseOtherCards(lite);
+    }catch(err){}
+  }, true);
+  // 2) Native <video> controls / video.play() bypass zedTogglePlay too. The 'play' event
+  //    fires as the video starts — pause everything else, never this one.
+  document.addEventListener('play', function(e){
+    try{
+      var v = e.target; if(!v || v.tagName!=='VIDEO') return;
+      pauseOtherCards(v);
+    }catch(err){}
+  }, true);
+  // 3) YouTube's OWN Play button inside an already-loaded iframe: no click ever reaches
+  //    us (cross-origin iframe). The playerState message is the only signal — when any
+  //    player reports playing (state 1), pause all others.
+  window.addEventListener('message', function(ev){
+    try{
+      var d = ev.data;
+      if(typeof d === 'string'){ try{ d = JSON.parse(d); }catch(err2){ return; } }
+      if(!d || d.event !== 'infoDelivery' || !d.info) return;
+      if(d.info.playerState !== 1) return; // 1 = playing (2 = paused, 0 = ended: ignore)
+      var iframes = document.querySelectorAll('iframe');
+      for(var i=0;i<iframes.length;i++){
+        if(iframes[i].contentWindow === ev.source){ pauseOtherCards(iframes[i]); break; }
+      }
+    }catch(err){}
+  });
   // ---- EXPAND: after Play ----
   window.zedToggleExpand = function(card){
     var wrap = card.querySelector('.yt-lite') || card.querySelector('.aspect-video') || card.querySelector('iframe')?.parentElement || card.querySelector('video')?.parentElement || card;
@@ -11893,6 +11999,9 @@ window._zedV15Filter = 'search';
       } else {
         list.push({id:info.id,title:info.title||'Video',subject:info.subject||'',video_url:info.video_url||'',video_type:info.video_type||'mp4',thumbnail_url:info.thumbnail_url||'',ytId:info.ytId||'',origSrc:info.origSrc||'',savedAt:Date.now()});
       }
+      // FIX 29 Nov 2026: collapse any doubled meta entries already in storage
+      // (saved before the zedSameVideo fix) so one video = one meta entry.
+      try{ list=zedDedupeUnlocked(list); }catch(e){}
       saveUnlockedMeta(list);
     }catch(e){}
   }
@@ -11922,11 +12031,22 @@ window._zedV15Filter = 'search';
       if(!a || !b) return false;
       if(a.id && b.id && a.id===b.id) return true;
       var aYt=String(a.ytId||'').trim(), bYt=String(b.ytId||'').trim();
+      // BOTH have ytId: ytId is decisive. Different ytIds = different videos.
       if(aYt && bYt) return aYt===bYt;
-      if(aYt || bYt) return false;
-      var aUrl=String((a.video_url && a.video_url!=='about:blank' ? a.video_url : a.origSrc)||'').trim();
-      var bUrl=String((b.video_url && b.video_url!=='about:blank' ? b.video_url : b.origSrc)||'').trim();
-      if(aUrl && bUrl) return aUrl===bUrl;
+      // FIX 29 Nov 2026 — DOUBLING BUG: old code did `if(aYt || bYt) return false` here.
+      // A meta entry saved WITHOUT ytId (saved while the card was locked/blanked, so
+      // extractInfo could not read ytId) then NEVER matched the same video once its ytId
+      // was known (grid card / repaired meta). Meta + grid counted as 2 per video:
+      // 1 video -> 2, 2 videos -> 4. Now fall through to URL / title checks instead.
+      var aUrl=String((a.video_url && a.video_url!=='about:blank' ? a.video_url : (a.origSrc || a.origVideoSrc))||'').trim();
+      var bUrl=String((b.video_url && b.video_url!=='about:blank' ? b.video_url : (b.origSrc || b.origVideoSrc))||'').trim();
+      if(aUrl && bUrl){
+        if(aUrl===bUrl) return true;
+        // Same YouTube video via different embed hosts (youtube.com vs youtube-nocookie.com):
+        // one side's URL contains the other side's ytId.
+        if((aYt && bUrl.indexOf(aYt)!==-1) || (bYt && aUrl.indexOf(bYt)!==-1)) return true;
+        return false;
+      }
       var aT=String(a.title||'').trim().toLowerCase(), bT=String(b.title||'').trim().toLowerCase();
       var junk=['video','unlocked video','video lesson','this video',''];
       if(junk.indexOf(aT)!==-1 || junk.indexOf(bT)!==-1) return false;
@@ -11988,7 +12108,15 @@ window._zedV15Filter = 'search';
     // (old versions, other device) heal into the count instead of vanishing.
     try{
       var all=[];
-      try{ var ms=getUnlockedMeta()||[]; for(var i=0;i<ms.length;i++) all.push(ms[i]); }catch(e){}
+      try{
+        var ms=getUnlockedMeta()||[];
+        // FIX 29 Nov 2026: heal storage — if meta holds doubled entries from before the
+        // zedSameVideo fix (same video once with ytId, once without), collapse them now
+        // so the doubling does not come back on the next load.
+        var msDeduped=zedDedupeUnlocked(ms);
+        if(msDeduped.length!==ms.length){ try{ saveUnlockedMeta(msDeduped); }catch(e){} ms=msDeduped; }
+        for(var i=0;i<ms.length;i++) all.push(ms[i]);
+      }catch(e){}
       try{
         var cards=findVideoCards();
         for(var j=0;j<cards.length;j++){
@@ -12736,6 +12864,21 @@ window._zedV15Filter = 'search';
       var items=[];
       // Dedupe by same-video (yt / URL / title+subject only when no URL). Never merge
       // two videos just because they share a title when their URLs differ.
+      // FIX 29 Nov 2026: _zedMergeInto was CALLED but never DEFINED, so the first duplicate
+      // meta entry threw a ReferenceError and aborted the whole Unlocked render. Define it:
+      // fill in whatever fields the kept entry is missing from the duplicate.
+      function _zedMergeInto(dst, src){
+        try{
+          if(!dst || !src) return;
+          if((!dst.title || dst.title==='Video') && src.title) dst.title=src.title;
+          if(!dst.subject && src.subject) dst.subject=src.subject;
+          if((!dst.video_url || dst.video_url==='about:blank') && src.video_url) dst.video_url=src.video_url;
+          if(!dst.video_type && src.video_type) dst.video_type=src.video_type;
+          if(!dst.thumbnail_url && src.thumbnail_url) dst.thumbnail_url=src.thumbnail_url;
+          if(!dst.ytId && src.ytId) dst.ytId=src.ytId;
+          if(!dst.origSrc && src.origSrc) dst.origSrc=src.origSrc;
+        }catch(e){}
+      }
       function _zedPush(it){
         for(var _i=0;_i<items.length;_i++){
           if(items[_i].id===it.id || zedSameVideo(items[_i], it)){ _zedMergeInto(items[_i], it); return; }
@@ -12977,6 +13120,22 @@ window._zedV15Filter = 'search';
     var cards=findVideoCards(); var info=null;
     for(var i=0;i<cards.length;i++){ var inf=extractInfo(cards[i]); if(inf.id===videoId){ info=inf; break; } }
     if(!info) info={ id: videoId, title:'This video' };
+    // FIX 29 Nov 2026: the card is LOCKED/blanked at tap time, so extractInfo can miss ytId.
+    // Recover it from the card itself (saved ytId / facade / original src) so the meta saved
+    // at unlock time already matches the grid card later — no second, ytId-less entry.
+    try{
+      if(info && !info.ytId){
+        for(var _ci=0;_ci<cards.length;_ci++){
+          var _c=cards[_ci];
+          if(extractInfo(_c).id!==videoId) continue;
+          var _yt=_c.dataset ? (_c.dataset.zedYtId||'') : '';
+          if(!_yt){ var _lite=_c.querySelector('.yt-lite'); if(_lite) _yt=_lite.getAttribute('data-vid')||''; }
+          if(!_yt && _c.dataset && _c.dataset.zedOrigSrc) _yt=getYouTubeId(_c.dataset.zedOrigSrc);
+          if(_yt){ info.ytId=_yt; info.video_type='youtube'; if(!info.thumbnail_url) info.thumbnail_url='https://i.ytimg.com/vi/'+_yt+'/hqdefault.jpg'; }
+          break;
+        }
+      }
+    }catch(e){}
     var me=getMe();
     if(!me){ toast('Please log in first to use coins'); return; }
     var coins=await fetchFreshCoins();
@@ -18852,6 +19011,105 @@ body.zed-is-guest #zed-chat-unread-badge, body.zed-is-guest #zed-tab-requests-co
 </script>
 <!-- ===== END ZED FIX V5 ===== -->
 
+
+<style>
+/* FIX 29 Nov 2026 — password eye: centred in the INPUT, far right (last rule wins). */
+.zed-pw-eye, .zed-eye-btn{
+  position: absolute !important; right: 10px !important; top: 0 !important; bottom: 0 !important;
+  height: 100% !important; transform: none !important; display: flex !important;
+  align-items: center !important; justify-content: center !important;
+  margin: 0 !important; padding: 0 4px !important; background: none !important;
+  border: none !important; line-height: 1 !important; z-index: 5 !important;
+}
+.zed-pw-wrap-rel{ position: relative !important; width: 100% !important; display: block !important; }
+.zed-pw-wrap-rel input{ padding-right: 42px !important; }
+</style>
+<script>
+// FIX 29 Nov 2026 — PASSWORD EYE PLACEMENT.
+// Root cause: login/signup markup is <div><label>Password</label><input></div>. The old eye
+// code made THAT div relative and put the eye at top:50% of it, so the eye sat halfway
+// through label+input — up high, on the label / top edge of the input — instead of centred
+// in the input at the far right. This fixer re-wraps any misplaced eye so it anchors to
+// the INPUT ALONE (input-only wrapper), and normalises the eye style. Runs repeatedly so
+// React re-renders that restore the old structure get corrected within a second.
+(function(){
+  function isPwInput(inp){
+    try{
+      if(!inp || inp.type==='hidden') return false;
+      if(inp.closest && inp.closest('#zed-ai-panel')) return false; // AI panel eyes are removed elsewhere
+      if(inp.type==='password') return true;
+      if(inp.dataset && (inp.dataset.zedEye || inp.dataset.zedEyeBound)) return true;
+      var ph = inp.placeholder || '';
+      return ph.indexOf('••••')!==-1 || ph==='Create' || ph==='Confirm';
+    }catch(e){ return false; }
+  }
+  function styleEye(eye){
+    try{
+      var s = eye.style;
+      s.setProperty('position','absolute','important');
+      s.setProperty('right','10px','important');
+      s.setProperty('top','0','important');
+      s.setProperty('bottom','0','important');
+      s.setProperty('height','100%','important');
+      s.setProperty('transform','none','important');
+      s.setProperty('display','flex','important');
+      s.setProperty('align-items','center','important');
+      s.setProperty('justify-content','center','important');
+      s.setProperty('margin','0','important');
+      s.setProperty('padding','0 4px','important');
+      s.setProperty('background','none','important');
+      s.setProperty('border','none','important');
+      s.setProperty('line-height','1','important');
+      s.setProperty('z-index','5','important');
+    }catch(e){}
+  }
+  function fixOne(inp){
+    try{
+      var p = inp.parentNode; if(!p) return;
+      var eye = p.querySelector(':scope > .zed-pw-eye, :scope > .zed-eye-btn');
+      if(!eye) return; // no eye yet — creation scripts add it, fixer corrects it next pass
+      // Count non-input/eye children in the eye's parent: a <label> (or anything else)
+      // means the eye is anchored to label+input — misplaced, re-wrap input+eye alone.
+      var extra = false;
+      for(var i=0;i<p.children.length;i++){ var ch=p.children[i]; if(ch!==inp && ch!==eye){ extra=true; break; } }
+      if(!extra){
+        // Parent already holds only input+eye — just make it relative + normalise eye.
+        try{ p.style.setProperty('position','relative','important'); }catch(e){}
+        styleEye(eye);
+        try{ inp.style.setProperty('padding-right','42px','important'); }catch(e){}
+        return;
+      }
+      // Re-wrap: wrapper goes where the input was, input+eye move into it, label stays.
+      var wrap = document.createElement('div');
+      wrap.className = 'zed-pw-wrap-rel';
+      wrap.style.setProperty('position','relative','important');
+      wrap.style.setProperty('width','100%','important');
+      wrap.style.setProperty('display','block','important');
+      try{
+        var mt = window.getComputedStyle ? window.getComputedStyle(inp).marginTop : '';
+        if(mt && mt!=='0px'){ wrap.style.setProperty('margin-top', mt, 'important'); inp.style.setProperty('margin-top','0px','important'); }
+      }catch(e){}
+      p.insertBefore(wrap, inp);
+      wrap.appendChild(inp);
+      wrap.appendChild(eye);
+      styleEye(eye);
+      try{ inp.style.setProperty('padding-right','42px','important'); }catch(e){}
+    }catch(e){}
+  }
+  function fixAll(){
+    try{
+      document.querySelectorAll('input').forEach(function(inp){ if(isPwInput(inp)) fixOne(inp); });
+    }catch(e){}
+  }
+  try{ setInterval(fixAll, 900); }catch(e){}
+  try{ setTimeout(fixAll, 500); setTimeout(fixAll, 1500); setTimeout(fixAll, 3000); }catch(e){}
+  try{
+    var _t = null;
+    new MutationObserver(function(){ if(_t) return; _t = setTimeout(function(){ _t = null; fixAll(); }, 300); })
+      .observe(document.body, {childList:true, subtree:true});
+  }catch(e){}
+})();
+</script>
 </body>
 
 
